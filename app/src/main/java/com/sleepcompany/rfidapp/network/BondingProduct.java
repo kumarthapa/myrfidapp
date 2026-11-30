@@ -10,7 +10,8 @@ public class BondingProduct {
     private String productName;
 
     private String model;
-    private int serial_no;
+    @SerializedName("serial_no")
+    private int serialNo;
 
     @SerializedName("qa_code")
     private String qaCode;
@@ -143,6 +144,6 @@ public class BondingProduct {
     }
 
     public int getSerialNumber() {
-        return serial_no;
+        return serialNo;
     }
 }

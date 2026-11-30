@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="current_stage_options">
+        <item>Bonding</item>
+        <item>Tapedge</item>
+        <item>Zip Cover</item>
+        <item>QC</item>
+        <item>Packing</item>
+        <item>Ready for Shipment</item>
+        <item>Shipped</item>
+        <item>Returned</item>
+        <item>Cancelled</item>
+    </string-array>
+    <string-array name="qc_status_options">
+        <item>PENDING</item>
+        <item>PASS</item>
+        <item>FAILED</item>
+    </string-array>
+    <string-array name="tagtypeoptions">
+        <item>Select tag Type</item>
+        <item>TEMP</item>
+        <item>LED</item>
+    </string-array>
+    <color name="amber_600">#EBCB8B</color>
+    <color name="black">#2E3440</color>
+    <color name="card_background">#F8F9FA</color>
+    <color name="colorAccent">#03DAC5</color>
+    <color name="colorPrimary">#6200EE</color>
+    <color name="colorPrimaryDark">#3700B3</color>
+    <color name="dark_grey">#3B4252</color>
+    <color name="green_700">#A3BE8C</color>
+    <color name="grey_600">#4C566A</color>
+    <color name="grey_700">#BDBDBD</color>
+    <color name="light_grey">#ECEFF4</color>
+    <color name="red_600">#E53935</color>
+    <color name="red_700">#BF616A</color>
+    <color name="sc_accent">#81A1C1</color>
+    <color name="sc_primary">#2E3440</color>
+    <color name="sc_primary_dark">#1A1F2E</color>
+    <color name="sleep_accent">#81A1C1</color>
+    <color name="sleep_primary">#2E3440</color>
+    <color name="sleep_primary_dark">#1A1F2E</color>
+    <color name="sleep_secondary">#88C0D0</color>
+    <color name="snackbar_error">#C62828</color>
+    <color name="snackbar_success">#2E7D32</color>
+    <color name="teal_300">#81A1C1</color>
+    <color name="teal_500">#88C0D0</color>
+    <color name="teal_700">#2E3440</color>
+    <color name="transparent">#0000</color>
+    <color name="transparent_black_12">#1F000000</color>
+    <color name="white">#FFFFFF</color>
+    <dimen name="activity_horizontal_margin">16dp</dimen>
+    <dimen name="activity_vertical_margin">16dp</dimen>
+    <dimen name="fab_margin">16dp</dimen>
+    <dimen name="nav_header_height">160dp</dimen>
+    <dimen name="nav_header_vertical_spacing">16dp</dimen>
+    <string name="RfidGetPower_faild">RfidGetPower faild.</string>
+    <string name="RfidGetRegion_faild">RfidGetRegion faild.</string>
+    <string name="RfidGetTemperature_faild">RfidGetTemperature faild.</string>
+    <string name="RfidSetPower">RfidSetPower:</string>
+    <string name="_00000000">00000000</string>
+    <string name="action_settings">Settings</string>
+    <string name="address">Address</string>
+    <string name="app_name" translatable="false">Galla App</string>
+    <string name="bank">Bank</string>
+    <string name="c">℃</string>
+    <string name="clear">Clear</string>
+    <string name="config">Config</string>
+    <string name="continues">Start Reading</string>
+    <string name="dbm">dBm</string>
+    <string name="exit">Exit</string>
+    <string name="fcc">FCC</string>
+    <string name="gcm_defaultSenderId" translatable="false">1095543423588</string>
+    <string name="getpower">GetPower</string>
+    <string name="getregion">GetRegion</string>
+    <string name="gettemp">GetTemp</string>
+    <string name="google_api_key" translatable="false">AIzaSyD_3VgP2o6VUMwa0188e3F1Lc3cdKzdOQg</string>
+    <string name="google_app_id" translatable="false">1:1095543423588:android:0364cb8b3a60b0c700d571</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyD_3VgP2o6VUMwa0188e3F1Lc3cdKzdOQg</string>
+    <string name="google_storage_bucket" translatable="false">sleepcompany-f3acf.firebasestorage.app</string>
+    <string name="hide">Hide</string>
+    <string name="id_pc_epc">ID(PC+EPC)</string>
+    <string name="inventory">Inventory</string>
+    <string name="ledtag" translatable="false">LED TAG</string>
+    <string name="lenth">Lenth</string>
+    <string name="map">Map</string>
+    <string name="map_record" translatable="false">Map Tags</string>
+    <string name="mapped">Mapped</string>
+    <string name="nav_header_subtitle">Manufacturing Tracker</string>
+    <string name="nav_header_title">The Sleep Company</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="nums">Nums</string>
+    <string name="once">Once</string>
+    <string name="open_failed">Open Filed.</string>
+    <string name="password">Password</string>
+    <string name="please_input_power">please input power</string>
+    <string name="please_select_a_tag">plase select a tag.</string>
+    <string name="power">power:</string>
+    <string name="power_value">Power:</string>
+    <string name="powertitle">Power</string>
+    <string name="project_id" translatable="false">sleepcompany-f3acf</string>
+    <string name="read">Read</string>
+    <string name="readTagData_faild">ReadTagData faild.</string>
+    <string name="readTagData_sucess">ReadTagData sucess.</string>
+    <string name="region">Region:</string>
+    <string name="regiontitle">Region</string>
+    <string name="rssi">RSSI</string>
+    <string name="save_data" translatable="false">Save &amp; Export</string>
+    <string name="section_select">Select Section</string>
+    <string name="select_tagtype" translatable="false">Select Tag Type</string>
+    <string name="setpower">SetPower</string>
+    <string name="settagtype">Set TagType</string>
+    <string name="stop">Stop</string>
+    <string name="tagType" translatable="false">Tags Type</string>
+    <string name="tagtypetitle">Tag Type</string>
+    <string name="temperature">temperature</string>
+    <string name="temppro">TempPro</string>
+    <string name="temptag" translatable="false">TEMP TAG</string>
+    <string name="temptitle">Temperature</string>
+    <string name="the_parameter_cannot_be_empty">The parameter cannot be empty.</string>
+    <string name="title_scanner">RFID Scanner</string>
+    <string name="total">Total:</string>
+    <string name="write">Write</string>
+    <string name="writeData_cannot_be_empty">WriteData cannot be empty.</string>
+    <string name="writeTagData_faild">WriteTagData faild.</string>
+    <string name="writeTagData_sucess">WriteTagData sucess.</string>
+    <style name="SleepButton" parent="Widget.Material3.Button">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:padding">12dp</item>
+        <item name="backgroundTint">@color/sc_primary</item>
+        <item name="cornerRadius">8dp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+    <style name="SleepButton.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textColor">@color/sc_primary</item>
+        <item name="android:textSize">16sp</item>
+        <item name="strokeColor">@color/sc_primary</item>
+        <item name="cornerRadius">8dp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+    <style name="SleepTextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/sc_primary</item>
+        <item name="boxStrokeWidth">2dp</item>
+        <item name="hintTextColor">@color/grey_600</item>
+        <item name="android:textColorHint">@color/grey_600</item>
+    </style>
+    <style name="Theme.SleepCompanyWeb" parent="Theme.Material3.DayNight.NoActionBar">
+        
+        <item name="colorPrimary">@color/sc_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/sleep_secondary</item>
+        <item name="colorOnPrimaryContainer">@color/sc_primary</item>
+
+        
+        <item name="colorSecondary">@color/sleep_secondary</item>
+        <item name="colorOnSecondary">@color/sc_primary</item>
+        <item name="colorSecondaryContainer">@color/sleep_accent</item>
+        <item name="colorOnSecondaryContainer">@color/white</item>
+
+        
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/black</item>
+        <item name="colorSurfaceVariant">@color/light_grey</item>
+        <item name="colorOnSurfaceVariant">@color/grey_600</item>
+
+        
+        <item name="android:colorBackground">@color/light_grey</item>
+        <item name="colorOnBackground">@color/black</item>
+
+        
+        <item name="android:statusBarColor">@color/sc_primary</item>
+        <item name="android:navigationBarColor">@color/sc_primary</item>
+
+        
+        <item name="colorError">@color/red_700</item>
+        <item name="colorOnError">@color/white</item>
+
+        
+        <item name="android:textColorPrimary">@color/black</item>
+        <item name="android:textColorSecondary">@color/grey_600</item>
+        <item name="android:windowBackground">@color/light_grey</item>
+    </style>
+</resources>

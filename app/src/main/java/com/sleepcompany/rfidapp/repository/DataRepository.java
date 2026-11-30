@@ -1,8 +1,12 @@
 package com.sleepcompany.rfidapp.repository;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.util.Log;
+
+import androidx.annotation.NonNull;
 
 import com.sleepcompany.rfidapp.network.ApiClient;
 import com.sleepcompany.rfidapp.network.ApiService;
@@ -16,119 +20,324 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Repository to handle API calls (login, products) with token management.
+ * Central source for login and product API data.
+ *
+ * All authentication and product data is loaded directly from the backend.
+ * Network or server failures are returned to the caller as errors.
  */
-public class DataRepository {
+public final class DataRepository {
 
     private static final String TAG = "DataRepository";
-    private static DataRepository instance;
-    private ApiService apiService;
-    private final Context context;
 
-    // Singleton pattern
+    private static volatile DataRepository instance;
+
+    private final Context appContext;
+    private final Handler mainHandler;
+
+    private DataRepository(Context context) {
+        appContext = context.getApplicationContext();
+        mainHandler = new Handler(Looper.getMainLooper());
+    }
+
     public static DataRepository getInstance(Context context) {
-        if (instance == null) {
-            instance = new DataRepository(context.getApplicationContext());
+        if (context == null) {
+            throw new IllegalArgumentException("Context is required.");
         }
+
+        if (instance == null) {
+            synchronized (DataRepository.class) {
+                if (instance == null) {
+                    instance = new DataRepository(context);
+                }
+            }
+        }
+
         return instance;
     }
 
-    private DataRepository(Context context) {
-        this.context = context;
-        apiService = ApiClient.getClient(context).create(ApiService.class);
-    }
+    // ---------------------------------------------------------
+    // LOGIN
+    // ---------------------------------------------------------
 
-    // ------------------ LOGIN ------------------
+    public void loginUser(
+            String licenseKey,
+            String username,
+            String password,
+            LoginCallback callback
+    ) {
+        if (callback == null) {
+            Log.e(TAG, "Login callback is required.");
+            return;
+        }
 
+        String cleanLicenseKey = safeTrim(licenseKey);
+        String cleanUsername = safeTrim(username);
+        String cleanPassword = password != null ? password : "";
 
-    // change method signature to accept licenseKey
-    public void loginUser(String licenseKey, String username, String password, final LoginCallback callback) {
-        // Build request with licenseKey
-        LoginRequest loginRequest = new LoginRequest(licenseKey, username, password);
+        if (cleanUsername.isEmpty()) {
+            notifyLoginError(callback, "Username is required.");
+            return;
+        }
 
-        apiService.loginUser(loginRequest).enqueue(new Callback<LoginResponse>() {
-            @Override
-            public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
-                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
-                        && response.body().getData() != null) {
+        if (cleanPassword.isEmpty()) {
+            notifyLoginError(callback, "Password is required.");
+            return;
+        }
 
-                    String token = response.body().getData().getToken();
-                    if (!TextUtils.isEmpty(token)) {
-                        ApiClient.setToken(context, token); // Save token for future API calls
-                        Log.d(TAG, "Token saved successfully");
-                        callback.onSuccess();
-                    } else {
-                        callback.onError("Token missing in login response");
+        LoginRequest loginRequest = new LoginRequest(
+                cleanLicenseKey,
+                cleanUsername,
+                cleanPassword
+        );
+
+        // Login is a public endpoint and must not depend on an existing token.
+        ApiClient.getPublicClient()
+                .create(ApiService.class)
+                .loginUser(loginRequest)
+                .enqueue(new Callback<LoginResponse>() {
+                    @Override
+                    public void onResponse(
+                            @NonNull Call<LoginResponse> call,
+                            @NonNull Response<LoginResponse> response
+                    ) {
+                        LoginResponse body = response.body();
+
+                        if (response.isSuccessful()
+                                && body != null
+                                && body.isSuccess()
+                                && body.getData() != null) {
+
+                            String token = body.getToken();
+
+                            if (TextUtils.isEmpty(token)) {
+                                notifyLoginError(
+                                        callback,
+                                        "Token is missing from the login response."
+                                );
+                                return;
+                            }
+
+                            ApiClient.setToken(appContext, token);
+                            notifyLoginSuccess(callback, body);
+                            return;
+                        }
+
+                        notifyLoginError(
+                                callback,
+                                loginErrorMessage(response, body)
+                        );
                     }
 
-                } else {
-                    String errorMsg = "Login failed";
-                    if (response.body() != null && !TextUtils.isEmpty(response.body().getMessage())) {
-                        errorMsg = response.body().getMessage();
-                    } else if (response.code() == 401) {
-                        errorMsg = "Authentication failed. Please check credentials.";
-                        Log.w(TAG, "401 Unauthenticated");
-                    }
-                    callback.onError(errorMsg);
-                }
-            }
+                    @Override
+                    public void onFailure(
+                            @NonNull Call<LoginResponse> call,
+                            @NonNull Throwable throwable
+                    ) {
+                        Log.e(TAG, "Login API call failed.", throwable);
 
-            @Override
-            public void onFailure(Call<LoginResponse> call, Throwable t) {
-                String errorMsg = t.getMessage() != null ? t.getMessage() : "Network error";
-                Log.e(TAG, "Login error: " + errorMsg, t);
-                callback.onError(errorMsg);
-            }
-        });
+                        notifyLoginError(
+                                callback,
+                                "Network error: " + throwableMessage(throwable)
+                        );
+                    }
+                });
     }
 
+    // ---------------------------------------------------------
+    // PRODUCTS
+    // ---------------------------------------------------------
 
-    // ------------------ FETCH PRODUCTS ------------------
-    public void fetchProducts(ProductsRequest productsRequest, final ProductsCallback callback) {
-        // Refresh apiService to include the latest token
-        apiService = ApiClient.getClient(context).create(ApiService.class);
+    public void fetchProducts(
+            ProductsRequest productsRequest,
+            ProductsCallback callback
+    ) {
+        if (callback == null) {
+            Log.e(TAG, "Products callback is required.");
+            return;
+        }
 
-        apiService.getProducts(productsRequest).enqueue(new Callback<ProductsResponse>() {
-            @Override
-            public void onResponse(Call<ProductsResponse> call, Response<ProductsResponse> response) {
-                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                    callback.onSuccess(response.body());
-                } else {
-                    String errorMsg = "Failed to fetch products";
-                    if (response.body() != null && !TextUtils.isEmpty(response.body().getMessage())) {
-                        errorMsg = response.body().getMessage();
-                    } else if (response.code() == 401) {
-                        errorMsg = "Unauthorized. Please login again.";
-                        Log.w(TAG, "401 Unauthenticated");
-                    } else if (response.code() >= 500) {
-                        errorMsg = "Server error. Try again later.";
+        ProductsRequest request = productsRequest != null
+                ? productsRequest
+                : new ProductsRequest();
+
+        ApiClient.getClient(appContext)
+                .create(ApiService.class)
+                .getProducts(request)
+                .enqueue(new Callback<ProductsResponse>() {
+                    @Override
+                    public void onResponse(
+                            @NonNull Call<ProductsResponse> call,
+                            @NonNull Response<ProductsResponse> response
+                    ) {
+                        ProductsResponse body = response.body();
+
+                        if (response.isSuccessful()
+                                && body != null
+                                && body.isSuccess()) {
+
+                            notifyProductsSuccess(callback, body);
+                            return;
+                        }
+
+                        if (response.code() == 401) {
+                            notifyProductsError(
+                                    callback,
+                                    "Unauthorized. Please login again."
+                            );
+                            return;
+                        }
+
+                        if (body != null && !body.isSuccess()) {
+                            String message = !TextUtils.isEmpty(body.getMessage())
+                                    ? body.getMessage()
+                                    : "The server rejected the products request.";
+
+                            notifyProductsError(callback, message);
+                            return;
+                        }
+
+                        notifyProductsError(
+                                callback,
+                                "Failed to fetch products. HTTP " + response.code()
+                        );
                     }
-                    callback.onError(errorMsg);
-                }
-            }
 
-            @Override
-            public void onFailure(Call<ProductsResponse> call, Throwable t) {
-                String errorMsg = t.getMessage() != null ? t.getMessage() : "Network error";
-                Log.e(TAG, "Fetch products error: " + errorMsg, t);
-                callback.onError(errorMsg);
-            }
-        });
+                    @Override
+                    public void onFailure(
+                            @NonNull Call<ProductsResponse> call,
+                            @NonNull Throwable throwable
+                    ) {
+                        Log.e(TAG, "Products API call failed.", throwable);
+
+                        notifyProductsError(
+                                callback,
+                                "Network error: " + throwableMessage(throwable)
+                        );
+                    }
+                });
     }
 
-    // ------------------ CALLBACK INTERFACES ------------------
+    // ---------------------------------------------------------
+    // CALLBACK DELIVERY
+    // ---------------------------------------------------------
+
+    private void notifyLoginSuccess(
+            LoginCallback callback,
+            LoginResponse response
+    ) {
+        mainHandler.post(() -> callback.onSuccess(response, false));
+    }
+
+    private void notifyLoginError(
+            LoginCallback callback,
+            String message
+    ) {
+        mainHandler.post(() -> callback.onError(message));
+    }
+
+    private void notifyProductsSuccess(
+            ProductsCallback callback,
+            ProductsResponse response
+    ) {
+        mainHandler.post(() -> callback.onSuccess(response, false));
+    }
+
+    private void notifyProductsError(
+            ProductsCallback callback,
+            String message
+    ) {
+        mainHandler.post(() -> callback.onError(message));
+    }
+
+    // ---------------------------------------------------------
+    // HELPERS
+    // ---------------------------------------------------------
+
+    private String loginErrorMessage(
+            Response<LoginResponse> response,
+            LoginResponse body
+    ) {
+        if (body != null && !TextUtils.isEmpty(body.getMessage())) {
+            return body.getMessage();
+        }
+
+        if (response.code() == 401) {
+            return "Authentication failed. Please check your credentials.";
+        }
+
+        if (response.code() == 403) {
+            return "Login is not permitted for this user or device.";
+        }
+
+        return "Login failed. HTTP " + response.code();
+    }
+
+    private static String throwableMessage(Throwable throwable) {
+        if (throwable == null || TextUtils.isEmpty(throwable.getMessage())) {
+            return "Unable to connect to server";
+        }
+
+        return throwable.getMessage().trim();
+    }
+
+    private static String safeTrim(String value) {
+        return value != null ? value.trim() : "";
+    }
+
+    // ---------------------------------------------------------
+    // CALLBACK INTERFACES
+    // ---------------------------------------------------------
+
     public interface LoginCallback {
+
+        /**
+         * Existing callback retained for source compatibility.
+         */
         void onSuccess();
+
+        /**
+         * Extended callback retained for existing callers that need login data.
+         * The boolean parameter remains only for source compatibility and is
+         * always false in this online-only repository.
+         */
+        default void onSuccess(
+                LoginResponse loginResponse,
+                boolean legacySourceFlag
+        ) {
+            onSuccess();
+        }
+
         void onError(String message);
     }
 
     public interface ProductsCallback {
+
+        /**
+         * Existing callback retained for source compatibility.
+         */
         void onSuccess(ProductsResponse productsResponse);
+
+        /**
+         * Extended callback retained for existing callers.
+         * The boolean parameter remains only for source compatibility and is
+         * always false in this online-only repository.
+         */
+        default void onSuccess(
+                ProductsResponse productsResponse,
+                boolean legacySourceFlag
+        ) {
+            onSuccess(productsResponse);
+        }
+
         void onError(String message);
     }
 
-    // Optional: clear singleton instance (useful on logout)
+    /**
+     * Clears the singleton reference on logout.
+     */
     public static void clearInstance() {
-        instance = null;
+        synchronized (DataRepository.class) {
+            instance = null;
+        }
     }
 }

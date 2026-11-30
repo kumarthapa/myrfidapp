@@ -20,6 +20,19 @@
             app:titleTextColor="@android:color/white"
             app:navigationIcon="@drawable/ic_arrow_blue" />
 
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tvOfflineIndicator"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:text="Offline mode is active"
+            android:textStyle="bold"
+            android:textColor="@android:color/white"
+            android:background="#D32F2F"
+            android:gravity="center"
+            android:padding="8dp"
+            android:textSize="14sp" />
+
     </com.google.android.material.appbar.AppBarLayout>
 
     <!-- Use a LinearLayout as the main content. Give it appbar scrolling behavior so
@@ -90,7 +103,7 @@
             android:padding="32dp"
             android:visibility="gone"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:layout_marginBottom="12dp"/>
+            android:layout_marginBottom="12dp" />
 
     </LinearLayout>
 

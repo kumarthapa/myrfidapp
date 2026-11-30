@@ -1,13 +1,34 @@
 package com.sleepcompany.rfidapp.network;
 
+import com.google.gson.annotations.SerializedName;
+
 public class UpdateCheckResponse {
-    private boolean update_required;
-    private int latest_version_code;
-    private String apk_url;
+
+    @SerializedName("update_required")
+    private boolean updateRequired;
+
+    @SerializedName("latest_version_code")
+    private int latestVersionCode;
+
+    @SerializedName("apk_url")
+    private String apkUrl;
+
+    @SerializedName("message")
     private String message;
 
-    public boolean isUpdate_required() { return update_required; }
-    public int getLatest_version_code() { return latest_version_code; }
-    public String getApk_url() { return apk_url; }
-    public String getMessage() { return message; }
+    public boolean isUpdateRequired() {
+        return updateRequired;
+    }
+
+    public int getLatestVersionCode() {
+        return latestVersionCode;
+    }
+
+    public String getApkUrl() {
+        return apkUrl;
+    }
+
+    public String getMessage() {
+        return message;
+    }
 }

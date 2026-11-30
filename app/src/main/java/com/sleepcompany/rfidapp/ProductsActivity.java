@@ -2,12 +2,15 @@ package com.sleepcompany.rfidapp;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -17,42 +20,44 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
-
 import com.sleepcompany.rfidapp.model.Product;
 import com.sleepcompany.rfidapp.network.ApiClient;
-import com.sleepcompany.rfidapp.network.ApiService;
 import com.sleepcompany.rfidapp.network.ProductsRequest;
 import com.sleepcompany.rfidapp.network.ProductsResponse;
+import com.sleepcompany.rfidapp.repository.DataRepository;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
-
 public class ProductsActivity extends BaseDrawerActivity {
+
+    private static final String TAG = "ProductsActivity";
+    private static final int PAGE_SIZE = 20;
+    private static final long SEARCH_DELAY_MS = 800L;
 
     private RecyclerView recyclerView;
     private ProductAdapter adapter;
     private MaterialButton refreshButton;
-    private ExtendedFloatingActionButton scaneTag;
+    private ExtendedFloatingActionButton scanTagButton;
     private SwipeRefreshLayout swipeRefreshLayout;
     private TextInputEditText searchInput;
-
     private TextView tvActiveProducts;
     private TextView tvPassedProducts;
     private TextView tvNoResults;
 
     private final List<Product> products = new ArrayList<>();
+    private final Handler searchHandler = new Handler(Looper.getMainLooper());
+
+    private DataRepository repository;
+    private Runnable searchRunnable;
+
     private int currentPage = 1;
     private boolean isLoading = false;
     private boolean hasMoreData = true;
+    private boolean pendingRefresh = false;
+    private boolean activityDestroyed = false;
     private String currentSearchQuery = "";
-
-    private final android.os.Handler searchHandler = new android.os.Handler();
-    private Runnable searchRunnable;
-    private static final int SEARCH_DELAY = 800;
 
     @Override
     protected int getLayoutResourceId() {
@@ -64,11 +69,12 @@ public class ProductsActivity extends BaseDrawerActivity {
         super.onCreate(savedInstanceState);
 
         String token = ApiClient.getToken(this);
-        if (token == null || token.isEmpty()) {
-            startActivity(new Intent(this, LoginActivity.class));
-            finish();
+        if (token == null || token.trim().isEmpty()) {
+            redirectToLogin();
             return;
         }
+
+        repository = DataRepository.getInstance(getApplicationContext());
 
         setupToolbar();
         initializeViews();
@@ -77,6 +83,13 @@ public class ProductsActivity extends BaseDrawerActivity {
         setupSearchFunctionality();
 
         loadProducts(true);
+    }
+
+    private void redirectToLogin() {
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 
     private void setupToolbar() {
@@ -89,10 +102,9 @@ public class ProductsActivity extends BaseDrawerActivity {
     private void initializeViews() {
         recyclerView = findViewById(R.id.productsRecyclerView);
         refreshButton = findViewById(R.id.refreshProducts);
-        scaneTag = findViewById(R.id.scaneTag);
+        scanTagButton = findViewById(R.id.scaneTag);
         swipeRefreshLayout = findViewById(R.id.swipeRefresh);
         searchInput = findViewById(R.id.searchInput);
-
         tvActiveProducts = findViewById(R.id.tvActiveProducts);
         tvPassedProducts = findViewById(R.id.tvPassedProducts);
         tvNoResults = findViewById(R.id.tvNoResults);
@@ -105,26 +117,37 @@ public class ProductsActivity extends BaseDrawerActivity {
     }
 
     private void setupRecyclerView() {
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        LinearLayoutManager layoutManager = new LinearLayoutManager(this);
+        recyclerView.setLayoutManager(layoutManager);
         recyclerView.setHasFixedSize(true);
 
-        // ✅ No click listener at all
         adapter = new ProductAdapter(products, null);
         recyclerView.setAdapter(adapter);
 
         recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
-            public void onScrolled(RecyclerView rv, int dx, int dy) {
-                if (dy <= 0 || isLoading || !hasMoreData) return;
+            public void onScrolled(
+                    @NonNull RecyclerView recyclerView,
+                    int dx,
+                    int dy
+            ) {
+                if (dy <= 0
+                        || isLoading
+                        || !hasMoreData) {
+                    return;
+                }
 
-                LinearLayoutManager lm = (LinearLayoutManager) rv.getLayoutManager();
-                if (lm == null) return;
+                RecyclerView.LayoutManager manager = recyclerView.getLayoutManager();
+                if (!(manager instanceof LinearLayoutManager)) {
+                    return;
+                }
 
-                int visible = lm.getChildCount();
-                int total = lm.getItemCount();
-                int firstVisible = lm.findFirstVisibleItemPosition();
+                LinearLayoutManager linearManager = (LinearLayoutManager) manager;
+                int visibleItems = linearManager.getChildCount();
+                int totalItems = linearManager.getItemCount();
+                int firstVisibleItem = linearManager.findFirstVisibleItemPosition();
 
-                if (firstVisible + visible >= total - 3) {
+                if (firstVisibleItem + visibleItems >= totalItems - 3) {
                     loadProducts(false);
                 }
             }
@@ -132,9 +155,9 @@ public class ProductsActivity extends BaseDrawerActivity {
     }
 
     private void setupClickListeners() {
-        refreshButton.setOnClickListener(v -> refreshData());
+        refreshButton.setOnClickListener(view -> refreshData());
 
-        scaneTag.setOnClickListener(v ->
+        scanTagButton.setOnClickListener(view ->
                 startActivity(new Intent(this, ScannerActivity.class)));
 
         swipeRefreshLayout.setOnRefreshListener(this::refreshData);
@@ -142,27 +165,70 @@ public class ProductsActivity extends BaseDrawerActivity {
 
     private void setupSearchFunctionality() {
         searchInput.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
             @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (searchRunnable != null) searchHandler.removeCallbacks(searchRunnable);
-                searchRunnable = () -> {
-                    currentSearchQuery = s.toString().trim();
-                    refreshData();
-                };
-                searchHandler.postDelayed(searchRunnable, SEARCH_DELAY);
+            public void beforeTextChanged(
+                    CharSequence text,
+                    int start,
+                    int count,
+                    int after
+            ) {
+                // No action required.
             }
 
-            @Override public void afterTextChanged(Editable s) {}
+            @Override
+            public void onTextChanged(
+                    CharSequence text,
+                    int start,
+                    int before,
+                    int count
+            ) {
+                if (searchRunnable != null) {
+                    searchHandler.removeCallbacks(searchRunnable);
+                }
+
+                String newQuery = text == null ? "" : text.toString().trim();
+                searchRunnable = () -> {
+                    if (newQuery.equals(currentSearchQuery)) {
+                        return;
+                    }
+
+                    currentSearchQuery = newQuery;
+                    refreshData();
+                };
+
+                searchHandler.postDelayed(searchRunnable, SEARCH_DELAY_MS);
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {
+                // No action required.
+            }
         });
     }
 
-    private void loadProducts(boolean isRefresh) {
-        if (isLoading) return;
+    private void refreshData() {
+        loadProducts(true);
+    }
+
+    private void loadProducts(boolean refresh) {
+        if (repository == null || activityDestroyed) {
+            return;
+        }
+
+        // Only one repository request is allowed at a time. If the user changes
+        // search text or pulls to refresh during a request, run the newest
+        // refresh immediately after the current request completes.
+        if (isLoading) {
+            if (refresh) {
+                pendingRefresh = true;
+                swipeRefreshLayout.setRefreshing(true);
+            }
+            return;
+        }
+
         isLoading = true;
 
-        if (isRefresh) {
+        if (refresh) {
             currentPage = 1;
             hasMoreData = true;
             swipeRefreshLayout.setRefreshing(true);
@@ -171,77 +237,196 @@ public class ProductsActivity extends BaseDrawerActivity {
         refreshButton.setEnabled(false);
         refreshButton.setText("Loading...");
 
+        int requestedPage = currentPage;
+        String requestedSearch = currentSearchQuery;
+
         ProductsRequest request = new ProductsRequest();
-        request.setSearch(currentSearchQuery);
+        request.setSearch(requestedSearch);
         request.setStatus("all");
-        request.setPage(currentPage);
-        request.setLimit(20);
+        request.setPage(requestedPage);
+        request.setLimit(PAGE_SIZE);
 
-        ApiService apiService = ApiClient.getClient(this).create(ApiService.class);
-        apiService.getProducts(request).enqueue(new Callback<ProductsResponse>() {
+        repository.fetchProducts(
+                request,
+                new DataRepository.ProductsCallback() {
+                    @Override
+                    public void onSuccess(ProductsResponse productsResponse) {
+                        handleProductsLoaded(
+                                productsResponse,
+                                refresh,
+                                requestedPage,
+                                requestedSearch
+                        );
+                    }
 
-            @Override
-            public void onResponse(Call<ProductsResponse> call, Response<ProductsResponse> response) {
-                isLoading = false;
-                swipeRefreshLayout.setRefreshing(false);
-                refreshButton.setEnabled(true);
-                refreshButton.setText("Refresh");
+                    @Override
+                    public void onSuccess(
+                            ProductsResponse productsResponse,
+                            boolean ignoredLegacyFlag
+                    ) {
+                        handleProductsLoaded(
+                                productsResponse,
+                                refresh,
+                                requestedPage,
+                                requestedSearch
+                        );
+                    }
 
-                if (!response.isSuccessful() || response.body() == null || !response.body().isSuccess()) {
-                    showMessage("Failed to load products");
-                    return;
+                    @Override
+                    public void onError(String message) {
+                        if (!canUpdateUi()) {
+                            return;
+                        }
+
+                        boolean newerRefreshWaiting = pendingRefresh;
+                        completeLoading();
+
+                        if (newerRefreshWaiting) {
+                            return;
+                        }
+
+                        if (products.isEmpty()) {
+                            showEmptyState(
+                                    message != null && !message.trim().isEmpty()
+                                            ? message
+                                            : "Unable to load products"
+                            );
+                        }
+
+                        showMessage(
+                                message != null && !message.trim().isEmpty()
+                                        ? message
+                                        : "Unable to load products"
+                        );
+                    }
                 }
-
-                ProductsResponse body = response.body();
-                List<Product> newProducts = body.getProducts();
-
-                if (isRefresh) products.clear();
-
-                if (newProducts != null && !newProducts.isEmpty()) {
-                    products.addAll(newProducts);
-                    adapter.updateProducts(products);
-                    currentPage++;
-
-                    ProductsResponse.Pagination p = body.getPagination();
-                    hasMoreData = p != null && p.getCurrent_page() < p.getLast_page();
-
-                    updateStats(products, p);
-                    tvNoResults.setVisibility(View.GONE);
-                } else if (products.isEmpty()) {
-                    tvNoResults.setVisibility(View.VISIBLE);
-                    tvNoResults.setText("No products found");
-                }
-            }
-
-            @Override
-            public void onFailure(Call<ProductsResponse> call, Throwable t) {
-                isLoading = false;
-                swipeRefreshLayout.setRefreshing(false);
-                refreshButton.setEnabled(true);
-                refreshButton.setText("Refresh");
-                showMessage("Network error");
-            }
-        });
+        );
     }
 
-    private void updateStats(List<Product> list, ProductsResponse.Pagination pagination) {
-        tvActiveProducts.setText(
-                String.valueOf(pagination != null ? pagination.getTotal() : list.size())
-        );
+    private void handleProductsLoaded(
+            ProductsResponse response,
+            boolean refresh,
+            int requestedPage,
+            String requestedSearch
+    ) {
+        if (!canUpdateUi()) {
+            return;
+        }
+
+        // A newer search was requested while this call was running. Do not
+        // briefly display the old result; complete it and start the pending one.
+        if (pendingRefresh && !requestedSearch.equals(currentSearchQuery)) {
+            completeLoading();
+            return;
+        }
+
+        List<Product> incomingProducts = response != null
+                && response.getProducts() != null
+                ? response.getProducts()
+                : Collections.emptyList();
+
+        if (refresh) {
+            products.clear();
+        }
+
+        if (!incomingProducts.isEmpty()) {
+            products.addAll(incomingProducts);
+        }
+
+        adapter.updateProducts(products);
+
+        ProductsResponse.Pagination pagination = response != null
+                ? response.getPagination()
+                : null;
+
+        currentPage = requestedPage + 1;
+        hasMoreData = pagination != null
+                ? pagination.hasMorePages()
+                : incomingProducts.size() >= PAGE_SIZE;
+
+        updateStats(products, pagination);
+
+        if (products.isEmpty()) {
+            showEmptyState("No products found");
+        } else {
+            tvNoResults.setVisibility(View.GONE);
+        }
+
+        completeLoading();
+    }
+
+    private void completeLoading() {
+        isLoading = false;
+
+        if (swipeRefreshLayout != null) {
+            swipeRefreshLayout.setRefreshing(false);
+        }
+
+        if (refreshButton != null) {
+            refreshButton.setEnabled(true);
+            refreshButton.setText("Refresh");
+        }
+
+        if (pendingRefresh && !activityDestroyed) {
+            pendingRefresh = false;
+            loadProducts(true);
+        }
+    }
+
+    private void showEmptyState(String message) {
+        tvNoResults.setVisibility(View.VISIBLE);
+        tvNoResults.setText(message);
+        updateStats(Collections.emptyList(), null);
+    }
+
+    private void updateStats(
+            List<Product> productList,
+            ProductsResponse.Pagination pagination
+    ) {
+        List<Product> safeProducts = productList != null
+                ? productList
+                : Collections.emptyList();
+
+        int total = pagination != null
+                ? pagination.getTotal()
+                : safeProducts.size();
+        tvActiveProducts.setText(String.valueOf(total));
 
         int passed = 0;
-        for (Product p : list) {
-            if ("PASS".equalsIgnoreCase(p.getQcStatus())) passed++;
+        for (Product product : safeProducts) {
+            if (product != null
+                    && ("PASS".equalsIgnoreCase(product.getQcStatus())
+                    || "PASS".equalsIgnoreCase(product.getLatestStatus()))) {
+                passed++;
+            }
         }
+
         tvPassedProducts.setText(String.valueOf(passed));
     }
 
-    private void refreshData() {
-        loadProducts(true);
+    private boolean canUpdateUi() {
+        return !activityDestroyed && !isFinishing() && !isDestroyed();
     }
 
-    private void showMessage(String msg) {
-        Snackbar.make(recyclerView, msg, Snackbar.LENGTH_SHORT).show();
+    private void showMessage(String message) {
+        if (recyclerView == null || message == null || message.trim().isEmpty()) {
+            return;
+        }
+
+        Snackbar.make(recyclerView, message, Snackbar.LENGTH_SHORT).show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        activityDestroyed = true;
+        pendingRefresh = false;
+
+        if (searchRunnable != null) {
+            searchHandler.removeCallbacks(searchRunnable);
+        }
+        searchHandler.removeCallbacksAndMessages(null);
+
+        super.onDestroy();
     }
 
     @Override
@@ -251,11 +436,12 @@ public class ProductsActivity extends BaseDrawerActivity {
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
             finish();
             return true;
         }
+
         return super.onOptionsItemSelected(item);
     }
 }

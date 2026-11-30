@@ -7,20 +7,41 @@
     android:layout_height="match_parent"
     tools:context=".SettingsActivity">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar_settings"
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:theme="@style/ThemeOverlay.Material3.ActionBar"
-        app:navigationIcon="@drawable/ic_arrow_back"
-        app:title="Settings" />
+        android:layout_height="wrap_content"
+        app:elevation="0dp">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar_settings"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:theme="@style/ThemeOverlay.Material3.ActionBar"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:title="Settings" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tvOfflineIndicator"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:text="Offline mode is active"
+            android:textStyle="bold"
+            android:textColor="@android:color/white"
+            android:background="#D32F2F"
+            android:gravity="center"
+            android:padding="8dp"
+            android:textSize="14sp" />
+
+    </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="?attr/actionBarSize"
         android:padding="16dp"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
             android:orientation="vertical"
@@ -28,9 +49,20 @@
             android:layout_height="wrap_content">
 
             <!-- include separate cards so each can be edited independently -->
-            <include layout="@layout/layout_general"/>
-            <include layout="@layout/layout_rfid_settings"/>
-            <include layout="@layout/layout_printer_settings"/>
+            <include layout="@layout/layout_general" />
+            <include layout="@layout/layout_rfid_settings" />
+            <include layout="@layout/layout_printer_settings" />
+            <!-- App version display -->
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tvAppVersion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="16dp"
+                android:gravity="center"
+                android:text="Version"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="12sp" />
 
         </LinearLayout>
 

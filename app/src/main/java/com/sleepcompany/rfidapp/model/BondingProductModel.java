@@ -27,7 +27,7 @@ public class BondingProductModel {
     private String tagId;
 
     /**
-     * ✅ REQUIRED for Reprocess save flow
+     * Required for Reprocess save flow.
      */
     @SerializedName("bonding_plan_product_id")
     private Long bondingPlanProductId;
@@ -40,7 +40,7 @@ public class BondingProductModel {
     private String productName;
 
     /**
-     * Selected from Model popup
+     * Selected from Model popup.
      */
     @SerializedName("model")
     private String model;
@@ -51,11 +51,17 @@ public class BondingProductModel {
     @SerializedName("reference_code")
     private String referenceCode;
 
+    @SerializedName("actual_foam_size")
+    private String actualFoamSize;
+
     @SerializedName("size")
     private String size;
 
     @SerializedName("qa_code")
     private String qaCode;
+
+    @SerializedName("lastCode")
+    private String lastCode;
 
     @SerializedName("quantity")
     private int quantity;
@@ -65,25 +71,25 @@ public class BondingProductModel {
     // ====================
 
     /**
-     * Legacy QC status
+     * Legacy QC status.
      */
     @SerializedName("status")
     private String status;
 
     /**
-     * Legacy stage
+     * Legacy stage.
      */
     @SerializedName("stage")
     private String stage;
 
     /**
-     * ✅ PRIMARY stage field
+     * Primary stage field.
      */
     @SerializedName("latest_stage")
     private String latestStage;
 
     /**
-     * ✅ PRIMARY QC status field
+     * Primary QC status field.
      */
     @SerializedName("latest_status")
     private String latestStatus;
@@ -106,7 +112,7 @@ public class BondingProductModel {
     // ====================
 
     /**
-     * Required empty constructor for Gson
+     * Required empty constructor for Gson.
      */
     public BondingProductModel() {
     }
@@ -143,6 +149,10 @@ public class BondingProductModel {
         return referenceCode;
     }
 
+    public String getActualFoamSize() {
+        return actualFoamSize;
+    }
+
     public String getSize() {
         return size;
     }
@@ -151,19 +161,23 @@ public class BondingProductModel {
         return qaCode;
     }
 
+    public String getLastCode() {
+        return lastCode;
+    }
+
     public int getQuantity() {
         return quantity;
     }
 
     /**
-     * Legacy QC status (avoid in new code)
+     * Legacy QC status (avoid in new code).
      */
     public String getQcStatus() {
         return status;
     }
 
     /**
-     * Legacy stage (avoid in new code)
+     * Legacy stage (avoid in new code).
      */
     public String getStage() {
         return stage;
@@ -201,9 +215,6 @@ public class BondingProductModel {
         this.tagId = tagId;
     }
 
-    /**
-     * ✅ FIX: required by ReprocessActivity
-     */
     public void setBondingPlanProductId(Long bondingPlanProductId) {
         this.bondingPlanProductId = bondingPlanProductId;
     }
@@ -224,12 +235,20 @@ public class BondingProductModel {
         this.referenceCode = referenceCode;
     }
 
+    public void setActualFoamSize(String actualFoamSize) {
+        this.actualFoamSize = actualFoamSize;
+    }
+
     public void setSize(String size) {
         this.size = size;
     }
 
     public void setQAcode(String qaCode) {
         this.qaCode = qaCode;
+    }
+
+    public void setLastCode(String lastCode) {
+        this.lastCode = lastCode;
     }
 
     public void setQuantity(int quantity) {

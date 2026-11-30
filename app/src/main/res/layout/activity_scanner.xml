@@ -20,6 +20,20 @@
 			app:titleTextColor="?attr/colorOnSurface"
 			app:navigationIcon="@drawable/ic_arrow_back"
 			style="@style/Widget.Material3.Toolbar" />
+
+		<com.google.android.material.textview.MaterialTextView
+			android:id="@+id/tvOfflineIndicator"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:visibility="gone"
+			android:text="Offline mode is active"
+			android:textStyle="bold"
+			android:textColor="@android:color/white"
+			android:background="#D32F2F"
+			android:gravity="center"
+			android:padding="8dp"
+			android:textSize="14sp" />
+
 	</com.google.android.material.appbar.AppBarLayout>
 
 	<androidx.core.widget.NestedScrollView
@@ -35,27 +49,60 @@
 			android:layout_height="wrap_content"
 			android:gravity="center_horizontal">
 
-			<!-- Scan controls -->
+			<!-- Initial state shown before a product is scanned -->
+			<LinearLayout
+				android:id="@+id/emptyScanState"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				android:gravity="center"
+				android:paddingTop="32dp"
+				android:paddingBottom="32dp"
+				android:layout_marginBottom="16dp">
+
+				<ImageView
+					android:layout_width="64dp"
+					android:layout_height="64dp"
+					android:src="@drawable/ic_scan"
+					android:contentDescription="RFID Scan"
+					app:tint="?attr/colorPrimary" />
+
+				<com.google.android.material.textview.MaterialTextView
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="16dp"
+					android:text="Ready to Scan"
+					android:textStyle="bold"
+					android:textSize="20sp"
+					android:textColor="?attr/colorOnSurface" />
+
+				<com.google.android.material.textview.MaterialTextView
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="8dp"
+					android:text="Press the RFID trigger to scan a product"
+					android:textSize="15sp"
+					android:gravity="center"
+					android:textColor="?attr/colorOnSurfaceVariant" />
+
+				<com.google.android.material.textview.MaterialTextView
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="6dp"
+					android:text="Hold the device near the RFID tag and press the hardware trigger."
+					android:textSize="13sp"
+					android:gravity="center"
+					android:textColor="?attr/colorOnSurfaceVariant" />
+
+			</LinearLayout>
+
+			<!-- Hardware trigger scan progress/status -->
 			<LinearLayout
 				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
 				android:orientation="horizontal"
 				android:gravity="center_vertical"
-				android:layout_marginBottom="32dp">
-
-				<com.google.android.material.button.MaterialButton
-					android:id="@+id/startScanBtn"
-					android:layout_width="180dp"
-					android:layout_height="56dp"
-					android:text="Start Scan"
-					android:textSize="16sp"
-					app:cornerRadius="28dp"
-					app:icon="@drawable/ic_scan"
-					app:iconGravity="textStart"/>
-
-				<View
-					android:layout_width="16dp"
-					android:layout_height="1dp" />
+				android:layout_marginBottom="16dp">
 
 				<com.google.android.material.progressindicator.CircularProgressIndicator
 					android:id="@+id/scanProgress"
@@ -127,7 +174,6 @@
 						</LinearLayout>
 
 						<!-- Product -->
-						<!-- Product row with small edit icon -->
 						<LinearLayout
 							android:layout_width="match_parent"
 							android:layout_height="wrap_content"
@@ -149,21 +195,10 @@
 								android:layout_weight="1.6"
 								android:text="-" />
 
-							<!-- small edit icon next to product -->
-							<ImageButton
-								android:id="@+id/ivEditProduct"
-								android:layout_width="36dp"
-								android:layout_height="36dp"
-								android:layout_marginStart="8dp"
-								android:background="?attr/selectableItemBackgroundBorderless"
-								android:contentDescription="Edit product"
-								android:src="@drawable/ic_write"
-							app:tint="?attr/colorOnSurface" />
+
 						</LinearLayout>
 
-
 						<!-- Product SKU -->
-						<!-- Product SKU row (label fixed to "SKU:") -->
 						<LinearLayout
 							android:layout_width="match_parent"
 							android:layout_height="wrap_content"
@@ -185,113 +220,14 @@
 								android:layout_weight="1.6"
 								android:text="-" />
 
-							<ImageButton
-								android:id="@+id/ivEditProductSKU"
-								android:layout_width="36dp"
-								android:layout_height="36dp"
-								android:layout_marginStart="8dp"
-								android:background="?attr/selectableItemBackgroundBorderless"
-								android:contentDescription="Edit SKU"
-								android:tooltipText="Edit SKU"
-								android:src="@drawable/ic_write"
-								app:tint="?attr/colorOnSurface" />
 						</LinearLayout>
-
-						<!-- Inline editor for SKU (hidden by default) -->
-						<com.google.android.material.textfield.TextInputLayout
-							android:id="@+id/productSkuEditLayout"
-							android:layout_width="match_parent"
-							android:layout_height="wrap_content"
-							android:visibility="gone"
-							android:layout_marginBottom="12dp"
-							style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-
-							<com.google.android.material.textfield.TextInputEditText
-								android:id="@+id/etProductSkuEdit"
-								android:layout_width="match_parent"
-								android:layout_height="wrap_content"
-								android:hint="Enter new SKU"
-								android:imeOptions="actionDone"
-								android:inputType="text"
-								android:maxLines="1" />
-						</com.google.android.material.textfield.TextInputLayout>
-
-						<!-- Buttons for SKU edit -->
-						<LinearLayout
-							android:id="@+id/productSkuEditButtons"
-							android:layout_width="match_parent"
-							android:layout_height="wrap_content"
-							android:orientation="horizontal"
-							android:gravity="end"
-							android:visibility="gone"
-							android:layout_marginBottom="8dp">
-
-							<com.google.android.material.button.MaterialButton
-								android:id="@+id/btnCancelSkuEdit"
-								android:layout_width="wrap_content"
-								android:layout_height="40dp"
-								android:text="Cancel"
-								style="@style/Widget.Material3.Button.OutlinedButton"
-								android:layout_marginEnd="8dp" />
-
-							<com.google.android.material.button.MaterialButton
-								android:id="@+id/btnSaveSku"
-								android:layout_width="wrap_content"
-								android:layout_height="40dp"
-								android:text="Save" />
-						</LinearLayout>
-
-
-						<!-- Inline editor (hidden by default). Placed right below product row -->
-						<com.google.android.material.textfield.TextInputLayout
-							android:id="@+id/productEditLayout"
-							android:layout_width="match_parent"
-							android:layout_height="wrap_content"
-							android:visibility="gone"
-							android:layout_marginBottom="12dp"
-							style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-
-							<com.google.android.material.textfield.TextInputEditText
-								android:id="@+id/etProductNameEdit"
-								android:layout_width="match_parent"
-								android:layout_height="wrap_content"
-								android:hint="Enter new product name"
-								android:imeOptions="actionDone"
-								android:maxLines="1" />
-						</com.google.android.material.textfield.TextInputLayout>
-
-						<!-- Save + Cancel small buttons inline (optional) -->
-						<LinearLayout
-							android:id="@+id/productEditButtons"
-							android:layout_width="match_parent"
-							android:layout_height="wrap_content"
-							android:orientation="horizontal"
-							android:gravity="end"
-							android:visibility="gone"
-							android:layout_marginBottom="8dp">
-
-							<com.google.android.material.button.MaterialButton
-								android:id="@+id/btnCancelProductEdit"
-								android:layout_width="wrap_content"
-								android:layout_height="40dp"
-								android:text="Cancel"
-								style="@style/Widget.Material3.Button.OutlinedButton"
-								android:layout_marginEnd="8dp"/>
-
-							<com.google.android.material.button.MaterialButton
-								android:id="@+id/btnSaveProduct"
-								android:layout_width="wrap_content"
-								android:layout_height="40dp"
-								android:text="Save"
-								android:layout_marginEnd="0dp"/>
-						</LinearLayout>
-
 
 						<!-- Size -->
 						<LinearLayout
 							android:layout_width="match_parent"
 							android:layout_height="wrap_content"
 							android:orientation="horizontal"
+							android:gravity="center_vertical"
 							android:layout_marginBottom="12dp">
 
 							<com.google.android.material.textview.MaterialTextView
@@ -305,8 +241,85 @@
 								android:id="@+id/scannedSize"
 								android:layout_width="0dp"
 								android:layout_height="wrap_content"
-								android:layout_weight="2"
+								android:layout_weight="1.6"
 								android:text="-"/>
+
+						</LinearLayout>
+
+						<!-- Actual Foam Size remains a completely separate existing editor -->
+						<LinearLayout
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:orientation="horizontal"
+							android:layout_marginBottom="8dp"
+							android:gravity="center_vertical">
+
+							<com.google.android.material.textview.MaterialTextView
+								android:layout_width="0dp"
+								android:layout_height="wrap_content"
+								android:layout_weight="1"
+								android:text="Actual Foam Size:"
+								android:textStyle="bold" />
+
+							<com.google.android.material.textview.MaterialTextView
+								android:id="@+id/scannedActualFoamSize"
+								android:layout_width="0dp"
+								android:layout_height="wrap_content"
+								android:layout_weight="1.6"
+								android:text="-" />
+
+							<ImageButton
+								android:id="@+id/ivEditActualFoamSize"
+								android:layout_width="36dp"
+								android:layout_height="36dp"
+								android:layout_marginStart="8dp"
+								android:background="?attr/selectableItemBackgroundBorderless"
+								android:contentDescription="Edit actual foam size"
+								android:tooltipText="Edit actual foam size"
+								android:src="@drawable/ic_write"
+								app:tint="?attr/colorOnSurface" />
+						</LinearLayout>
+
+						<com.google.android.material.textfield.TextInputLayout
+							android:id="@+id/actualFoamSizeEditLayout"
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:visibility="gone"
+							android:layout_marginBottom="12dp"
+							style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+
+							<com.google.android.material.textfield.TextInputEditText
+								android:id="@+id/etActualFoamSizeEdit"
+								android:layout_width="match_parent"
+								android:layout_height="wrap_content"
+								android:hint="Enter actual foam size"
+								android:imeOptions="actionDone"
+								android:inputType="text"
+								android:maxLines="1" />
+						</com.google.android.material.textfield.TextInputLayout>
+
+						<LinearLayout
+							android:id="@+id/actualFoamSizeEditButtons"
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:orientation="horizontal"
+							android:gravity="end"
+							android:visibility="gone"
+							android:layout_marginBottom="8dp">
+
+							<com.google.android.material.button.MaterialButton
+								android:id="@+id/btnCancelActualFoamSizeEdit"
+								android:layout_width="wrap_content"
+								android:layout_height="40dp"
+								android:text="Cancel"
+								style="@style/Widget.Material3.Button.OutlinedButton"
+								android:layout_marginEnd="8dp" />
+
+							<com.google.android.material.button.MaterialButton
+								android:id="@+id/btnSaveActualFoamSize"
+								android:layout_width="wrap_content"
+								android:layout_height="40dp"
+								android:text="Save" />
 						</LinearLayout>
 
 						<!-- Scanned Status -->
@@ -437,14 +450,28 @@
 
 					</LinearLayout>
 
-					<!-- Small clear and print icon on top-right of the card -->
+
+					<!-- Edit, Print & Clear buttons on top-right -->
 					<LinearLayout
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:orientation="horizontal"
+						android:gravity="center_vertical"
 						android:layout_gravity="end|top"
 						android:layout_margin="8dp">
 
+						<!-- Single Product Edit Button -->
+						<ImageButton
+							android:id="@+id/ivEditProduct"
+							android:layout_width="36dp"
+							android:layout_height="36dp"
+							android:background="?attr/selectableItemBackgroundBorderless"
+							android:contentDescription="Edit product details"
+							android:tooltipText="Edit product details"
+							android:src="@drawable/ic_write"
+							app:tint="?attr/colorPrimary" />
+
+						<!-- Print -->
 						<ImageButton
 							android:id="@+id/ivCardPrint"
 							android:layout_width="36dp"
@@ -455,6 +482,7 @@
 							app:tint="?attr/colorOnSurface"
 							android:visibility="gone"/>
 
+						<!-- Clear -->
 						<ImageButton
 							android:id="@+id/ivCardClear"
 							android:layout_width="36dp"
@@ -464,6 +492,7 @@
 							android:contentDescription="Clear"
 							android:scaleType="center"
 							android:src="@drawable/ic_clear"/>
+
 					</LinearLayout>
 
 				</FrameLayout>
@@ -497,7 +526,7 @@
 							android:textStyle="bold"
 							android:textSize="20sp"
 							android:textColor="#FF0000"
-						    android:layout_marginBottom="16dp"/>
+							android:layout_marginBottom="16dp"/>
 
 						<!-- Rework icon (visible only for failed card) -->
 						<Button

@@ -1,37 +1,21 @@
 package com.sleepcompany.rfidapp;
 
-import android.content.Intent;
 import android.os.Bundle;
-import android.os.Handler;
 import android.util.Log;
 import android.view.MenuItem;
-import android.view.View;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.GravityCompat;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
-import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textview.MaterialTextView;
-import com.sleepcompany.rfidapp.adapter.RecentActivityAdapter;
 import com.sleepcompany.rfidapp.model.DashboardResponse;
 import com.sleepcompany.rfidapp.model.Kpis;
-import com.sleepcompany.rfidapp.model.RecentActivity;
 import com.sleepcompany.rfidapp.network.ApiClient;
 import com.sleepcompany.rfidapp.network.ApiService;
-import com.sleepcompany.rfidapp.network.UpdateCheckRequest;
-import com.sleepcompany.rfidapp.network.UpdateCheckResponse;
 import com.sleepcompany.rfidapp.util.PrefHelper;
-
-import java.util.List;
-import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -39,305 +23,582 @@ import retrofit2.Response;
 
 public class DashboardActivity extends BaseDrawerActivity {
 
-    private static final String LOGTAG = "DashboardActivity";
+    private static final String TAG = "DashboardActivity";
 
-    private MaterialCardView totalProductionCard, efficiencyCard, defectCard, satisfactionCard;
-    private MaterialButton btnScanRFID, btnViewProducts, btnWriteTag;
-    private MaterialTextView tvTotalProduction, tvEfficiency, tvDefects, tvSatisfaction;
+    /*
+     * =========================================================
+     * DASHBOARD VIEWS
+     * =========================================================
+     */
 
-    private ChipGroup chipGroupStages;
-    private RecyclerView rvRecentActivities;
-    private RecentActivityAdapter recentActivityAdapter;
+    private MaterialTextView tvPackagingToday;
+    private MaterialTextView tvZipCoverToday;
+    private MaterialTextView tvTapeEdgeToday;
+    private MaterialTextView tvBondingToday;
 
-    private TextView tvUpdateBanner; // <-- update banner
+    private MaterialButton btnRefreshDashboard;
+    private MaterialButton btnScanRFID;
+    private MaterialButton btnViewProducts;
+    private MaterialButton btnWriteTag;
 
-    private final Handler handler = new Handler();
-    private final int POLL_INTERVAL_MS = 8000;
+    /*
+     * =========================================================
+     * API STATE
+     * =========================================================
+     */
 
-    private Call<DashboardResponse> currentSummaryCall = null;
+    private Call<DashboardResponse> currentSummaryCall;
 
-    private final Runnable pollRunnable = new Runnable() {
-        @Override
-        public void run() {
-            loadDashboardData();
-            handler.postDelayed(this, POLL_INTERVAL_MS);
-        }
-    };
+    private boolean activityDestroyed = false;
+
+
+    /*
+     * =========================================================
+     * LAYOUT
+     * =========================================================
+     */
 
     @Override
     protected int getLayoutResourceId() {
         return R.layout.activity_dashboard;
     }
 
+
+    /*
+     * =========================================================
+     * ACTIVITY
+     * =========================================================
+     */
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         initializeViews();
-        setupDashboardCards();
-        setupQuickActions();
-        setupRecycler();
 
-        loadDashboardData();
+        setupRefreshButton();
+        setupQuickActions();
+
+        setDefaultKpis();
+
+        /*
+         * Load dashboard only once when screen opens.
+         *
+         * There is NO automatic polling.
+         *
+         * Further refresh happens only when user taps
+         * the Refresh button.
+         */
+        loadDashboardFromApi();
     }
+
+
+    /*
+     * =========================================================
+     * INITIALIZE VIEWS
+     * =========================================================
+     */
 
     private void initializeViews() {
-        totalProductionCard = findViewById(R.id.totalProductionCard);
-        efficiencyCard = findViewById(R.id.efficiencyCard);
-        defectCard = findViewById(R.id.defectCard);
-        satisfactionCard = findViewById(R.id.satisfactionCard);
 
-        tvTotalProduction = findViewById(R.id.tvTotalProduction);
-        tvEfficiency = findViewById(R.id.tvEfficiency);
-        tvDefects = findViewById(R.id.tvDefects);
-        tvSatisfaction = findViewById(R.id.tvSatisfaction);
+        tvPackagingToday =
+                findViewById(R.id.tvPackagingToday);
 
-        btnScanRFID = findViewById(R.id.btnScanRFID);
-        btnViewProducts = findViewById(R.id.btnViewProducts);
-        btnWriteTag = findViewById(R.id.btnWriteTag);
+        tvZipCoverToday =
+                findViewById(R.id.tvZipCoverToday);
 
-        chipGroupStages = findViewById(R.id.chipGroupStages);
-        rvRecentActivities = findViewById(R.id.rvRecentActivities);
+        tvTapeEdgeToday =
+                findViewById(R.id.tvTapeEdgeToday);
 
-        // Update banner
-        tvUpdateBanner = findViewById(R.id.tvUpdateBanner);
+        tvBondingToday =
+                findViewById(R.id.tvBondingToday);
 
-        if (tvUpdateBanner == null) {
-            Log.w(LOGTAG, "tvUpdateBanner is null — check your activity_dashboard layout (id: tvUpdateBanner).");
-        } else {
-            // ensure hidden by default
-            tvUpdateBanner.setVisibility(View.GONE);
 
-            tvUpdateBanner.setOnClickListener(v -> {
-                // Launch LauncherActivity to handle update. Pass current screen so Launcher can return here.
-                Intent i = new Intent(DashboardActivity.this, LauncherActivity.class);
-                i.putExtra(LauncherActivity.EXTRA_NEXT_SCREEN, DashboardActivity.class.getName());
-                startActivity(i);
-            });
-        }
+        btnRefreshDashboard =
+                findViewById(R.id.btnRefreshDashboard);
+
+        btnScanRFID =
+                findViewById(R.id.btnScanRFID);
+
+        btnViewProducts =
+                findViewById(R.id.btnViewProducts);
+
+        btnWriteTag =
+                findViewById(R.id.btnWriteTag);
     }
 
-    private void setupRecycler() {
-        recentActivityAdapter = new RecentActivityAdapter();
-        rvRecentActivities.setLayoutManager(new LinearLayoutManager(this));
-        rvRecentActivities.setAdapter(recentActivityAdapter);
-    }
 
-    /**
-     * ---------- DASHBOARD CARDS ----------
+    /*
+     * =========================================================
+     * REFRESH BUTTON
+     * =========================================================
      */
-    private void setupDashboardCards() {
 
-        // direct navigation (fast)
-        totalProductionCard.setOnClickListener(v ->
-                navigateTo(ProductsActivity.class));
+    private void setupRefreshButton() {
 
-//        efficiencyCard.setOnClickListener(v ->
-//                Snackbar.make(findViewById(R.id.drawer_layout),
-//                        "Production efficiency details", Snackbar.LENGTH_SHORT).show());
-//
-//        defectCard.setOnClickListener(v ->
-//                navigateTo(QcActivity.class));
-//
-//        satisfactionCard.setOnClickListener(v ->
-//                Snackbar.make(findViewById(R.id.drawer_layout),
-//                        "Quality control metrics", Snackbar.LENGTH_SHORT).show());
-    }
+        btnRefreshDashboard.setOnClickListener(view -> {
 
-    /**
-     * ---------- QUICK ACTION BUTTONS ----------
-     */
-    private void setupQuickActions() {
-
-        // Direct navigation (fast)
-        btnScanRFID.setOnClickListener(v ->
-                navigateTo(ScannerActivity.class));
-
-        btnViewProducts.setOnClickListener(v ->
-                navigateTo(ProductsActivity.class));
-
-        btnWriteTag.setOnClickListener(v -> {
-            boolean canWrite = PrefHelper.hasPermission(DashboardActivity.this, "write.bonding");
-            if (!canWrite) {
-                Snackbar.make(findViewById(R.id.drawer_layout),
-                        "You don't have permission to write tags", Snackbar.LENGTH_SHORT).show();
+            /*
+             * Prevent duplicate API calls when user taps
+             * Refresh multiple times quickly.
+             */
+            if (currentSummaryCall != null) {
                 return;
             }
+
+            loadDashboardFromApi();
+        });
+    }
+
+
+    /*
+     * =========================================================
+     * QUICK ACTIONS
+     * =========================================================
+     */
+
+    private void setupQuickActions() {
+
+        btnScanRFID.setOnClickListener(view ->
+                navigateTo(ScannerActivity.class)
+        );
+
+        btnViewProducts.setOnClickListener(view ->
+                navigateTo(ProductsActivity.class)
+        );
+
+        btnWriteTag.setOnClickListener(view -> {
+
+            boolean canWrite = PrefHelper.hasPermission(
+                    DashboardActivity.this,
+                    "write.bonding"
+            );
+
+            if (!canWrite) {
+
+                showMessage(
+                        "You don't have permission to write tags"
+                );
+
+                return;
+            }
+
             navigateTo(WriteTagsActivity.class);
         });
 
-        boolean canWriteInitially = PrefHelper.hasPermission(this, "write.bonding");
-        btnWriteTag.setEnabled(canWriteInitially);
-        btnWriteTag.setAlpha(canWriteInitially ? 1f : 0.56f);
+        refreshWritePermission();
     }
 
-    /**
-     * ---------- DASHBOARD DATA UPDATE ----------
+
+    /*
+     * =========================================================
+     * WRITE TAG PERMISSION
+     * =========================================================
      */
+
+    private void refreshWritePermission() {
+
+        if (btnWriteTag == null) {
+            return;
+        }
+
+        boolean canWrite = PrefHelper.hasPermission(
+                this,
+                "write.bonding"
+        );
+
+        btnWriteTag.setEnabled(canWrite);
+
+        btnWriteTag.setAlpha(
+                canWrite ? 1f : 0.56f
+        );
+    }
+
+
+    /*
+     * =========================================================
+     * DEFAULT KPI VALUES
+     * =========================================================
+     */
+
+    private void setDefaultKpis() {
+
+        if (!canUpdateUi()) {
+            return;
+        }
+
+        tvPackagingToday.setText("0");
+        tvZipCoverToday.setText("0");
+        tvTapeEdgeToday.setText("0");
+        tvBondingToday.setText("0");
+    }
+
+
+    /*
+     * =========================================================
+     * UPDATE DASHBOARD
+     * =========================================================
+     */
+
     private void updateKpis(Kpis kpis) {
-        if (kpis == null) return;
 
-        tvTotalProduction.setText(String.valueOf(kpis.total_today != null ? kpis.total_today : 0));
-        tvEfficiency.setText(kpis.efficiency_percent != null
-                ? String.format("%.2f%%", kpis.efficiency_percent)
-                : "—");
-        tvDefects.setText(kpis.defect_rate_percent != null
-                ? String.format("%.2f%%", kpis.defect_rate_percent)
-                : "—");
-        tvSatisfaction.setText(kpis.pass_today != null
-                ? kpis.pass_today + " pass"
-                : "—");
-    }
-
-    private void updateStages(Map<String, Integer> stages) {
-        chipGroupStages.removeAllViews();
-        if (stages == null || stages.isEmpty()) return;
-
-        for (Map.Entry<String, Integer> e : stages.entrySet()) {
-            final String stage = e.getKey();
-            Integer count = e.getValue();
-
-            Chip chip = new Chip(this);
-            chip.setText(stage + " (" + (count != null ? count : 0) + ")");
-            chip.setCheckable(false);
-            chip.setOnClickListener(v ->
-                    Snackbar.make(findViewById(R.id.drawer_layout),
-                            "Stage: " + stage, Snackbar.LENGTH_SHORT).show());
-            chipGroupStages.addView(chip);
-        }
-    }
-
-    private void updateRecent(List<RecentActivity> list) {
-        recentActivityAdapter.setItems(list);
-    }
-
-    private void loadDashboardData() {
-
-        if (currentSummaryCall != null && !currentSummaryCall.isCanceled()) {
-            currentSummaryCall.cancel();
-            currentSummaryCall = null;
+        if (!canUpdateUi()) {
+            return;
         }
 
-        ApiService api = ApiClient.getClient(this).create(ApiService.class);
-        currentSummaryCall = api.getDashboardSummary(5);
+        if (kpis == null) {
 
-        currentSummaryCall.enqueue(new Callback<DashboardResponse>() {
-            @Override
-            public void onResponse(Call<DashboardResponse> call, Response<DashboardResponse> response) {
-                currentSummaryCall = null;
+            setDefaultKpis();
 
-                if (!response.isSuccessful() || response.body() == null) {
-                    Snackbar.make(findViewById(R.id.drawer_layout),
-                            "Dashboard load failed: " + response.code(), Snackbar.LENGTH_SHORT).show();
-                    return;
-                }
+            return;
+        }
 
-                DashboardResponse body = response.body();
-                if (Boolean.TRUE.equals(body.success) && body.data != null) {
-                    updateKpis(body.data.kpis);
-                    updateStages(body.data.stages);
-                } else {
-                    Snackbar.make(findViewById(R.id.drawer_layout),
-                            "Dashboard error: " + body.message, Snackbar.LENGTH_SHORT).show();
-                }
-            }
 
-            @Override
-            public void onFailure(Call<DashboardResponse> call, Throwable t) {
-                currentSummaryCall = null;
-                if (call.isCanceled()) return;
+        tvPackagingToday.setText(
+                String.valueOf(
+                        kpis.packaging_today != null
+                                ? kpis.packaging_today
+                                : 0
+                )
+        );
 
-                Snackbar.make(findViewById(R.id.drawer_layout),
-                        "Network error: " + t.getMessage(), Snackbar.LENGTH_SHORT).show();
-            }
-        });
+
+        tvZipCoverToday.setText(
+                String.valueOf(
+                        kpis.zip_cover_today != null
+                                ? kpis.zip_cover_today
+                                : 0
+                )
+        );
+
+
+        tvTapeEdgeToday.setText(
+                String.valueOf(
+                        kpis.tape_edge_today != null
+                                ? kpis.tape_edge_today
+                                : 0
+                )
+        );
+
+
+        tvBondingToday.setText(
+                String.valueOf(
+                        kpis.bonding_today != null
+                                ? kpis.bonding_today
+                                : 0
+                )
+        );
     }
 
-    /**
-     * Lightweight update check that only shows the banner (non-blocking).
+
+    /*
+     * =========================================================
+     * DASHBOARD API
+     * =========================================================
      */
-    private void checkUpdateForDashboard() {
-        String androidId = com.sleepcompany.rfidapp.LauncherActivity.getAndroidId(this);
-        int currentVersion = BuildConfig.VERSION_CODE;
 
-        UpdateCheckRequest req = new UpdateCheckRequest(androidId, currentVersion);
-        ApiService api = ApiClient.getPublicClient().create(ApiService.class);
+    private void loadDashboardFromApi() {
 
-        Log.d(LOGTAG, "checkUpdateForDashboard: device=" + androidId + " currentVersion=" + currentVersion);
+        if (activityDestroyed) {
+            return;
+        }
 
-        api.checkUpdate(req).enqueue(new Callback<UpdateCheckResponse>() {
-            @Override
-            public void onResponse(Call<UpdateCheckResponse> call, Response<UpdateCheckResponse> response) {
-                if (isFinishing() || isDestroyed()) return;
+        /*
+         * Do not allow multiple dashboard requests
+         * at the same time.
+         */
+        if (currentSummaryCall != null) {
+            return;
+        }
 
-                if (response.isSuccessful() && response.body() != null) {
-                    UpdateCheckResponse body = response.body();
+        setRefreshLoading(true);
 
-                    // SHOW if the server requests update (no version compare)
-                    final boolean show = body.isUpdate_required();
-                    Log.d(LOGTAG, "update check result: update_required=" + body.isUpdate_required()
-                            + " latest_version=" + body.getLatest_version_code() + " -> showBanner=" + show);
 
-                    runOnUiThread(() -> {
-                        if (tvUpdateBanner == null) {
-                            Log.w(LOGTAG, "tvUpdateBanner is null when trying to set visibility");
+        ApiService apiService =
+                ApiClient
+                        .getClient(getApplicationContext())
+                        .create(ApiService.class);
+
+
+        currentSummaryCall =
+                apiService.getDashboardSummary();
+
+
+        currentSummaryCall.enqueue(
+                new Callback<DashboardResponse>() {
+
+                    @Override
+                    public void onResponse(
+                            @NonNull Call<DashboardResponse> call,
+                            @NonNull Response<DashboardResponse> response
+                    ) {
+
+                        /*
+                         * Ignore response from an old/cancelled call.
+                         */
+                        if (call != currentSummaryCall) {
                             return;
                         }
-                        tvUpdateBanner.setVisibility(show ? View.VISIBLE : View.GONE);
-                    });
-                } else {
-                    Log.w(LOGTAG, "checkUpdateForDashboard response not successful or empty");
-                    // keep banner hidden on error
-                    runOnUiThread(() -> {
-                        if (tvUpdateBanner != null) tvUpdateBanner.setVisibility(View.GONE);
-                    });
-                }
-            }
 
-            @Override
-            public void onFailure(Call<UpdateCheckResponse> call, Throwable t) {
-                Log.w(LOGTAG, "checkUpdateForDashboard failed: " + (t != null ? t.getMessage() : "unknown"));
-                // ignore — do not block user; hide banner
-                runOnUiThread(() -> {
-                    if (tvUpdateBanner != null) tvUpdateBanner.setVisibility(View.GONE);
-                });
-            }
-        });
+                        currentSummaryCall = null;
+
+                        setRefreshLoading(false);
+
+
+                        if (!canUpdateUi()) {
+                            return;
+                        }
+
+
+                        DashboardResponse body =
+                                response.body();
+
+
+                        if (response.isSuccessful()
+                                && body != null
+                                && Boolean.TRUE.equals(body.success)
+                                && body.data != null
+                                && body.data.kpis != null) {
+
+                            updateKpis(
+                                    body.data.kpis
+                            );
+
+
+                            Log.d(
+                                    TAG,
+                                    "Dashboard loaded successfully"
+                            );
+
+                            return;
+                        }
+
+
+                        /*
+                         * API responded, but response structure
+                         * or HTTP status was not valid.
+                         */
+                        int statusCode =
+                                response.code();
+
+
+                        Log.e(
+                                TAG,
+                                "Dashboard request failed. HTTP "
+                                        + statusCode
+                        );
+
+
+                        if (statusCode == 401) {
+
+                            showMessage(
+                                    "Session expired. Please login again."
+                            );
+
+                        } else if (body != null
+                                && body.message != null
+                                && !body.message.trim().isEmpty()) {
+
+                            showMessage(
+                                    body.message.trim()
+                            );
+
+                        } else {
+
+                            showMessage(
+                                    "Unable to load dashboard."
+                            );
+                        }
+                    }
+
+
+                    @Override
+                    public void onFailure(
+                            @NonNull Call<DashboardResponse> call,
+                            @NonNull Throwable throwable
+                    ) {
+
+                        /*
+                         * Ignore callbacks belonging to old requests.
+                         */
+                        if (call != currentSummaryCall) {
+                            return;
+                        }
+
+
+                        currentSummaryCall = null;
+
+
+                        if (call.isCanceled()
+                                || activityDestroyed) {
+
+                            return;
+                        }
+
+
+                        setRefreshLoading(false);
+
+
+                        Log.e(
+                                TAG,
+                                "Dashboard API request failed",
+                                throwable
+                        );
+
+
+                        showMessage(
+                                "Unable to refresh dashboard. Check internet/server connection."
+                        );
+                    }
+                }
+        );
     }
+
+
+    /*
+     * =========================================================
+     * REFRESH BUTTON LOADING STATE
+     * =========================================================
+     */
+
+    private void setRefreshLoading(boolean loading) {
+
+        if (!canUpdateUi()
+                || btnRefreshDashboard == null) {
+
+            return;
+        }
+
+
+        btnRefreshDashboard.setEnabled(
+                !loading
+        );
+
+
+        btnRefreshDashboard.setText(
+                loading
+                        ? "Refreshing..."
+                        : "Refresh"
+        );
+    }
+
+
+    /*
+     * =========================================================
+     * MESSAGE
+     * =========================================================
+     */
+
+    private void showMessage(String message) {
+
+        if (!canUpdateUi()
+                || message == null
+                || message.trim().isEmpty()) {
+
+            return;
+        }
+
+
+        Snackbar.make(
+                findViewById(R.id.drawer_layout),
+                message,
+                Snackbar.LENGTH_SHORT
+        ).show();
+    }
+
+
+    /*
+     * =========================================================
+     * UI STATE
+     * =========================================================
+     */
+
+    private boolean canUpdateUi() {
+
+        return !activityDestroyed
+                && !isFinishing()
+                && !isDestroyed();
+    }
+
+
+    /*
+     * =========================================================
+     * LIFECYCLE
+     * =========================================================
+     */
 
     @Override
     protected void onResume() {
         super.onResume();
-        handler.postDelayed(pollRunnable, POLL_INTERVAL_MS);
 
-        boolean canWrite = PrefHelper.hasPermission(this, "write.bonding");
-        btnWriteTag.setEnabled(canWrite);
-        btnWriteTag.setAlpha(canWrite ? 1f : 0.56f);
-
-        // Run lightweight update check (shows banner if available)
-        checkUpdateForDashboard();
+        /*
+         * Refresh permission only.
+         *
+         * DO NOT call dashboard API here.
+         */
+        refreshWritePermission();
     }
 
+
     @Override
-    protected void onPause() {
-        super.onPause();
+    protected void onStop() {
 
-        handler.removeCallbacks(pollRunnable);
+        /*
+         * Dashboard is no longer visible.
+         *
+         * Cancel any request currently running.
+         */
+        if (currentSummaryCall != null) {
 
-        if (currentSummaryCall != null && !currentSummaryCall.isCanceled()) {
             currentSummaryCall.cancel();
             currentSummaryCall = null;
         }
+
+        super.onStop();
     }
 
-    @Override
-    public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-        int id = item.getItemId();
 
-        if (id == R.id.nav_dashboard) {
-            drawerLayout.closeDrawer(GravityCompat.START);
+    @Override
+    protected void onDestroy() {
+
+        activityDestroyed = true;
+
+
+        if (currentSummaryCall != null) {
+
+            currentSummaryCall.cancel();
+            currentSummaryCall = null;
+        }
+
+
+        super.onDestroy();
+    }
+
+
+    /*
+     * =========================================================
+     * DRAWER
+     * =========================================================
+     */
+
+    @Override
+    public boolean onNavigationItemSelected(
+            @NonNull MenuItem item
+    ) {
+
+        if (item.getItemId()
+                == R.id.nav_dashboard) {
+
+            if (drawerLayout != null) {
+
+                drawerLayout.closeDrawer(
+                        GravityCompat.START
+                );
+            }
+
             return true;
         }
+
 
         return super.onNavigationItemSelected(item);
     }
