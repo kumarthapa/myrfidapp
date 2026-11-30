@@ -16,59 +16,234 @@
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Widget.Material3.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:title="Reprocess Mattress"
-            app:titleTextColor="?attr/colorOnSurface"
-            app:navigationIcon="@drawable/ic_arrow_back"
             android:contentDescription="Navigate back"
-            style="@style/Widget.Material3.Toolbar" />
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:title="Reprocess Mattress"
+            app:titleTextColor="?attr/colorOnSurface" />
+
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        android:padding="16dp"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:paddingStart="16dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="28dp"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
-            android:orientation="vertical"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_horizontal">
+            android:orientation="vertical">
 
-            <!-- Scan controls -->
-            <LinearLayout
-                android:layout_width="wrap_content"
+
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginBottom="32dp">
+                android:layout_marginBottom="16dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/startScanBtn"
-                    android:layout_width="180dp"
-                    android:layout_height="56dp"
-                    android:text="Start Scan"
-                    android:textSize="16sp"
-                    android:contentDescription="Start or stop RFID scan"
-                    app:cornerRadius="28dp"
-                    app:icon="@drawable/ic_scan"
-                    app:iconGravity="textStart"/>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
-                <View
-                    android:layout_width="16dp"
-                    android:layout_height="1dp" />
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Reprocess Workflow"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Packaging PASS → Reprocess RETURN → Bonding QC"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="13sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
+                                android:gravity="center"
+                                android:text="1"
+                                android:textColor="?attr/colorOnPrimary"
+                                android:textStyle="bold"
+                                android:background="?attr/colorPrimary" />
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:gravity="center"
+                                android:text="Scan"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
+                                android:gravity="center"
+                                android:text="2"
+                                android:textColor="?attr/colorOnSecondaryContainer"
+                                android:textStyle="bold"
+                                android:background="?attr/colorSecondaryContainer" />
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:gravity="center"
+                                android:text="Destination"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
+                                android:gravity="center"
+                                android:text="3"
+                                android:textColor="?attr/colorOnSecondaryContainer"
+                                android:textStyle="bold"
+                                android:background="?attr/colorSecondaryContainer" />
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:gravity="center"
+                                android:text="Reprocess"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+
+
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/emptyScanState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingStart="20dp"
+                    android:paddingTop="28dp"
+                    android:paddingEnd="20dp"
+                    android:paddingBottom="28dp">
+
+                    <ImageView
+                        android:layout_width="68dp"
+                        android:layout_height="68dp"
+                        android:contentDescription="RFID Scan"
+                        android:src="@drawable/ic_scan"
+                        app:tint="?attr/colorPrimary" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="Scan Packaging PASS Mattress"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="19sp"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:text="Hold the RFID device near the mattress tag and press the hardware trigger."
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="14sp" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center"
+                        android:text="Only a mattress currently at Packaging / PASS can enter Reprocess."
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="12sp" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+
+
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:gravity="center"
+                android:orientation="horizontal">
 
                 <com.google.android.material.progressindicator.CircularProgressIndicator
                     android:id="@+id/scanProgress"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:visibility="gone"
-                    app:indicatorSize="40dp"
-                    app:trackThickness="4dp"
-                    app:indicatorColor="?attr/colorPrimary"/>
+                    app:indicatorColor="?attr/colorPrimary"
+                    app:indicatorSize="36dp"
+                    app:trackThickness="4dp" />
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/scanStatusText"
@@ -76,156 +251,441 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:text="Scanning..."
-                    android:visibility="gone"/>
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
             </LinearLayout>
 
-            <!-- Editable result card -->
+
+
+
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/scanResultCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
                 android:visibility="gone"
-                app:cardElevation="6dp"
-                app:cardCornerRadius="16dp"
-                app:cardBackgroundColor="?attr/colorSurface">
+                app:cardCornerRadius="18dp"
+                app:cardElevation="2dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp">
 
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
                     <LinearLayout
-                        android:orientation="vertical"
-                        android:padding="20dp"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingStart="18dp"
+                        android:paddingTop="18dp"
+                        android:paddingEnd="18dp"
+                        android:paddingBottom="20dp">
+
+
+
 
                         <com.google.android.material.textview.MaterialTextView
-                            android:id="@+id/selectedModel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Select Model First"
-                            android:textStyle="bold"
-                            android:layout_marginBottom="16dp"/>
+                            android:text="Plant &amp; Transfer"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="17sp"
+                            android:textStyle="bold" />
 
-                        <!-- QA Code Display -->
+                        <com.google.android.material.textview.MaterialTextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="Confirm where the mattress is now and where the new Reprocess cycle should continue."
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="12sp" />
+
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
                             android:orientation="horizontal"
-                            android:layout_marginBottom="12dp"
                             android:gravity="center_vertical">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <com.google.android.material.textview.MaterialTextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Current Plant"
+                                    android:textColor="?attr/colorOnSurfaceVariant"
+                                    android:textSize="12sp" />
+
+                                <com.google.android.material.textview.MaterialTextView
+                                    android:id="@+id/sourcePlantText"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="3dp"
+                                    android:text="-"
+                                    android:textColor="?attr/colorOnSurface"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold" />
+
+                            </LinearLayout>
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:layout_width="40dp"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="→"
+                                android:textColor="?attr/colorPrimary"
+                                android:textSize="24sp"
+                                android:textStyle="bold" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <com.google.android.material.textview.MaterialTextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Destination Plant"
+                                    android:textColor="?attr/colorOnSurfaceVariant"
+                                    android:textSize="12sp" />
+
+                                <com.google.android.material.textview.MaterialTextView
+                                    android:id="@+id/defaultDestinationPlantText"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="3dp"
+                                    android:text="-"
+                                    android:textColor="?attr/colorOnSurface"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold" />
+
+                            </LinearLayout>
+
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnChangeDestination"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="end"
+                            android:layout_marginTop="8dp"
+                            android:contentDescription="Change destination plant"
+                            android:text="Change Location"
+                            android:textAllCaps="false"
+                            android:textColor="@android:color/white"
+                            app:backgroundTint="@android:color/black"
+                            app:cornerRadius="10dp" />
+
+                        <!--
+                            Kept in the layout for the current Activity binding.
+                            It is hidden from the normal UI. The Change Location
+                            button will open destination selection instead.
+                        -->
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/destinationPlantLayout"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:hint="Destination Plant"
+                            android:visibility="gone"
+                            app:helperText="Choose the plant where the mattress will continue after Reprocess.">
+
+                            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                                android:id="@+id/destinationPlantDropdown"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:focusable="false"
+                                android:inputType="none" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            app:cardBackgroundColor="?attr/colorSecondaryContainer"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
+
+                                <com.google.android.material.textview.MaterialTextView
+                                    android:id="@+id/transferModeText"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="Select a destination plant"
+                                    android:textColor="?attr/colorOnSecondaryContainer"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
+
+                                <com.google.android.material.textview.MaterialTextView
+                                    android:id="@+id/transferHintText"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="3dp"
+                                    android:text="Changing the destination does not transfer the mattress. Transfer happens only after a successful Reprocess submission."
+                                    android:textColor="?attr/colorOnSecondaryContainer"
+                                    android:textSize="11sp" />
+
+                            </LinearLayout>
+
+                        </com.google.android.material.card.MaterialCardView>
+
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="20dp"
+                            android:layout_marginBottom="18dp"
+                            android:background="?attr/colorOutlineVariant" />
+
+
+
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Mattress Details"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="17sp"
+                            android:textStyle="bold" />
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/selectedModel"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:layout_marginBottom="14dp"
+                            android:padding="12dp"
+                            android:text="Select Model First"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:background="?attr/colorSurfaceVariant" />
+
+
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="QA Code:"
-                                android:textStyle="bold"/>
+                                android:text="QA Code"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textSize="13sp" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/qaCode"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1.6"
-                                android:text="-" />
+                                android:layout_weight="1.5"
+                                android:text="-"
+                                android:textColor="?attr/colorOnSurface"
+                                android:textStyle="bold" />
 
-                            <!-- Edit QA -->
                             <ImageButton
                                 android:id="@+id/ivEditQaCode"
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:layout_marginStart="8dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:layout_marginStart="6dp"
                                 android:background="?attr/selectableItemBackgroundBorderless"
                                 android:contentDescription="Edit QA Code"
                                 android:src="@drawable/ic_write"
-                                app:tint="?attr/colorOnSurface"/>
+                                app:tint="?attr/colorOnSurface" />
+
                         </LinearLayout>
 
-                        <!-- QA inline editor -->
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/qaEditLayout"
+
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:visibility="gone"
+                            android:layout_marginBottom="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Last Code"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textSize="13sp" />
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:id="@+id/lastCode"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1.5"
+                                android:text="-"
+                                android:textColor="?attr/colorOnSurface"
+                                android:textStyle="bold" />
+
+                            <ImageButton
+                                android:id="@+id/ivEditLastCode"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:layout_marginStart="6dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="Edit Last Code"
+                                android:src="@drawable/ic_write"
+                                app:tint="?attr/colorOnSurface" />
+
+                        </LinearLayout>
+
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/qaEditLayout"
                             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                            android:layout_marginBottom="8dp">
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="8dp"
+                            android:visibility="gone">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etQaEdit"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:hint="Enter QA Code"
-                                android:maxLines="1"/>
+                                android:maxLines="1" />
+
                         </com.google.android.material.textfield.TextInputLayout>
 
-                        <!-- QA Edit Buttons -->
                         <LinearLayout
                             android:id="@+id/qaEditButtons"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
+                            android:layout_marginBottom="12dp"
                             android:gravity="end"
-                            android:visibility="gone"
-                            android:layout_marginBottom="16dp">
+                            android:orientation="horizontal"
+                            android:visibility="gone">
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnCancelQa"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="wrap_content"
                                 android:layout_height="40dp"
+                                android:layout_marginEnd="8dp"
                                 android:text="Cancel"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_marginEnd="8dp"/>
+                                android:textAllCaps="false" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnSaveQa"
                                 android:layout_width="wrap_content"
                                 android:layout_height="40dp"
-                                android:text="Save"/>
+                                android:text="Save"
+                                android:textAllCaps="false" />
+
                         </LinearLayout>
 
-                        <!-- Product -->
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/lastCodeEditLayout"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="8dp"
+                            android:visibility="gone">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etLastCodeEdit"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:hint="Enter Last Code"
+                                android:maxLines="1" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <LinearLayout
+                            android:id="@+id/lastEditButtons"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="12dp"
+                            android:gravity="end"
+                            android:orientation="horizontal"
+                            android:visibility="gone">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnCancelLastCode"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="40dp"
+                                android:layout_marginEnd="8dp"
+                                android:text="Cancel"
+                                android:textAllCaps="false" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnSaveLastCode"
+                                android:layout_width="wrap_content"
+                                android:layout_height="40dp"
+                                android:text="Save"
+                                android:textAllCaps="false" />
+
+                        </LinearLayout>
+
+
+
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
                             android:layout_marginBottom="8dp"
-                            android:gravity="center_vertical">
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Product:"
-                                android:textStyle="bold" />
+                                android:text="Product"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textSize="13sp" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/scannedProduct"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1.6"
-                                android:text="-" />
+                                android:layout_weight="1.5"
+                                android:text="-"
+                                android:textColor="?attr/colorOnSurface"
+                                android:textStyle="bold" />
 
-                            <!-- small edit icon next to product -->
                             <ImageButton
                                 android:id="@+id/ivEditProduct"
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:layout_marginStart="8dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:layout_marginStart="6dp"
                                 android:background="?attr/selectableItemBackgroundBorderless"
                                 android:contentDescription="Edit product"
                                 android:src="@drawable/ic_write"
                                 app:tint="?attr/colorOnSurface" />
+
                         </LinearLayout>
 
-                        <!-- Inline editor for Product Name (hidden by default) -->
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/productEditLayout"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:visibility="gone"
-                            android:layout_marginBottom="12dp"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                            android:layout_marginBottom="8dp"
+                            android:visibility="gone">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etProductNameEdit"
@@ -234,75 +694,82 @@
                                 android:hint="Enter new product name"
                                 android:imeOptions="actionDone"
                                 android:maxLines="1" />
+
                         </com.google.android.material.textfield.TextInputLayout>
 
-                        <!-- Buttons for Product Name edit -->
                         <LinearLayout
                             android:id="@+id/productEditButtons"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
+                            android:layout_marginBottom="8dp"
                             android:gravity="end"
-                            android:visibility="gone"
-                            android:layout_marginBottom="8dp">
+                            android:orientation="horizontal"
+                            android:visibility="gone">
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnCancelProductEdit"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="wrap_content"
                                 android:layout_height="40dp"
+                                android:layout_marginEnd="8dp"
                                 android:text="Cancel"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_marginEnd="8dp"/>
+                                android:textAllCaps="false" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnSaveProduct"
                                 android:layout_width="wrap_content"
                                 android:layout_height="40dp"
-                                android:text="Save"/>
+                                android:text="Save"
+                                android:textAllCaps="false" />
+
                         </LinearLayout>
 
-                        <!-- Product SKU -->
+
+
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
                             android:layout_marginBottom="8dp"
-                            android:gravity="center_vertical">
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="SKU:"
-                                android:textStyle="bold" />
+                                android:text="SKU"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textSize="13sp" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/scannedProductSKU"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1.6"
-                                android:text="-" />
+                                android:layout_weight="1.5"
+                                android:text="-"
+                                android:textColor="?attr/colorOnSurface"
+                                android:textStyle="bold" />
 
                             <ImageButton
                                 android:id="@+id/ivEditProductSKU"
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:layout_marginStart="8dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:layout_marginStart="6dp"
                                 android:background="?attr/selectableItemBackgroundBorderless"
                                 android:contentDescription="Edit SKU"
-                                android:tooltipText="Edit SKU"
                                 android:src="@drawable/ic_write"
+                                android:tooltipText="Edit SKU"
                                 app:tint="?attr/colorOnSurface" />
+
                         </LinearLayout>
 
-                        <!-- Inline editor for SKU (hidden by default) -->
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/productSkuEditLayout"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:visibility="gone"
-                            android:layout_marginBottom="12dp"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                            android:layout_marginBottom="8dp"
+                            android:visibility="gone">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etProductSkuEdit"
@@ -312,75 +779,114 @@
                                 android:imeOptions="actionDone"
                                 android:inputType="text"
                                 android:maxLines="1" />
+
                         </com.google.android.material.textfield.TextInputLayout>
 
-                        <!-- Buttons for SKU edit -->
                         <LinearLayout
                             android:id="@+id/productSkuEditButtons"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
+                            android:layout_marginBottom="8dp"
                             android:gravity="end"
-                            android:visibility="gone"
-                            android:layout_marginBottom="8dp">
+                            android:orientation="horizontal"
+                            android:visibility="gone">
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnCancelSkuEdit"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="wrap_content"
                                 android:layout_height="40dp"
+                                android:layout_marginEnd="8dp"
                                 android:text="Cancel"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_marginEnd="8dp" />
+                                android:textAllCaps="false" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnSaveSku"
                                 android:layout_width="wrap_content"
                                 android:layout_height="40dp"
-                                android:text="Save" />
+                                android:text="Save"
+                                android:textAllCaps="false" />
+
                         </LinearLayout>
 
-                        <!-- PRODUCT SIZE (single unified editable Size field) -->
+
+
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
                             android:layout_marginBottom="8dp"
-                            android:gravity="center_vertical">
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="Size:"
+                                android:text="Actual Foam Size"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textSize="13sp" />
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:id="@+id/scannedActualFoamSize"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1.5"
+                                android:text="-"
+                                android:textColor="?attr/colorOnSurface"
                                 android:textStyle="bold" />
+
+                            <Space
+                                android:layout_width="46dp"
+                                android:layout_height="1dp" />
+
+                        </LinearLayout>
+
+
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="8dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Size"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textSize="13sp" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/scannedProductSize"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1.6"
-                                android:text="-" />
+                                android:layout_weight="1.5"
+                                android:text="-"
+                                android:textColor="?attr/colorOnSurface"
+                                android:textStyle="bold" />
 
                             <ImageButton
                                 android:id="@+id/ivEditProductSize"
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:layout_marginStart="8dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:layout_marginStart="6dp"
                                 android:background="?attr/selectableItemBackgroundBorderless"
                                 android:contentDescription="Edit Size"
-                                android:tooltipText="Edit Size"
                                 android:src="@drawable/ic_write"
+                                android:tooltipText="Edit Size"
                                 app:tint="?attr/colorOnSurface" />
+
                         </LinearLayout>
 
-                        <!-- Inline editor for Size (hidden by default) -->
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/productSizeEditLayout"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:visibility="gone"
-                            android:layout_marginBottom="12dp"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                            android:layout_marginBottom="8dp"
+                            android:visibility="gone">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etProductSizeEdit"
@@ -390,190 +896,258 @@
                                 android:imeOptions="actionDone"
                                 android:inputType="text"
                                 android:maxLines="1" />
+
                         </com.google.android.material.textfield.TextInputLayout>
 
-                        <!-- Buttons for Size edit -->
                         <LinearLayout
                             android:id="@+id/productSizeEditButtons"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
+                            android:layout_marginBottom="8dp"
                             android:gravity="end"
-                            android:visibility="gone"
-                            android:layout_marginBottom="8dp">
+                            android:orientation="horizontal"
+                            android:visibility="gone">
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnCancelSizeEdit"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="wrap_content"
                                 android:layout_height="40dp"
+                                android:layout_marginEnd="8dp"
                                 android:text="Cancel"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_marginEnd="8dp" />
+                                android:textAllCaps="false" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnSaveSize"
                                 android:layout_width="wrap_content"
                                 android:layout_height="40dp"
-                                android:text="Save" />
+                                android:text="Save"
+                                android:textAllCaps="false" />
+
                         </LinearLayout>
 
-                        <!-- Scanned Status -->
-                        <LinearLayout
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="14dp"
+                            android:layout_marginBottom="18dp"
+                            android:background="?attr/colorOutlineVariant" />
+
+
+
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Reprocess Action"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="17sp"
+                            android:textStyle="bold" />
+
+                        <com.google.android.material.textview.MaterialTextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:layout_marginBottom="12dp">
+                            android:layout_marginTop="3dp"
+                            android:text="Verify the current QC state, then choose the Reprocess target."
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="12sp" />
 
-                            <com.google.android.material.textview.MaterialTextView
-                                android:layout_width="0dp"
+
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:layout_marginBottom="12dp"
+                            app:cardBackgroundColor="?attr/colorSurfaceVariant"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="Status:"
-                                android:textStyle="bold"/>
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:padding="12dp">
 
-                            <com.google.android.material.textview.MaterialTextView
-                                android:id="@+id/scannedStatus"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="2"
-                                android:text="-"/>
-                        </LinearLayout>
+                                <com.google.android.material.textview.MaterialTextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="Current QC Status"
+                                    android:textColor="?attr/colorOnSurfaceVariant"
+                                    android:textSize="12sp" />
 
-                        <!-- Stage dropdown (MaterialAutoCompleteTextView) -->
+                                <com.google.android.material.textview.MaterialTextView
+                                    android:id="@+id/scannedStatus"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="-"
+                                    android:textColor="?attr/colorOnSurface"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold" />
+
+                            </LinearLayout>
+
+                        </com.google.android.material.card.MaterialCardView>
+
+
+
                         <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginBottom="12dp"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+                            android:hint="Target Stage">
 
                             <com.google.android.material.textfield.MaterialAutoCompleteTextView
                                 android:id="@+id/scannedStage"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:hint="Select Stage"
                                 android:focusable="false"
-                                android:inputType="none"/>
+                                android:inputType="none" />
+
                         </com.google.android.material.textfield.TextInputLayout>
 
-                        <!-- QC Status dropdown -->
+
+
                         <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginBottom="12dp"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+                            android:hint="Target Status">
 
                             <com.google.android.material.textfield.MaterialAutoCompleteTextView
                                 android:id="@+id/scannedQcStatus"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:hint="Select QC Status"
                                 android:focusable="false"
-                                android:inputType="none"/>
+                                android:inputType="none" />
+
                         </com.google.android.material.textfield.TextInputLayout>
 
-                        <!-- Remarks -->
+
+
                         <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:hint="Remarks (optional)"
                             android:layout_marginBottom="12dp"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                            android:hint="Remarks (optional)">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etRemarks"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:inputType="textMultiLine"
-                                android:maxLines="3"/>
+                                android:maxLines="3"
+                                android:minLines="2" />
+
                         </com.google.android.material.textfield.TextInputLayout>
 
-                        <!-- Defects card -->
+
+
                         <com.google.android.material.card.MaterialCardView
                             android:id="@+id/defectsCard"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginBottom="14dp"
                             android:visibility="gone"
-                            android:layout_marginBottom="12dp"
                             app:cardCornerRadius="12dp"
-                            app:cardElevation="4dp">
+                            app:cardElevation="0dp"
+                            app:strokeColor="?attr/colorOutlineVariant"
+                            app:strokeWidth="1dp">
 
                             <LinearLayout
-                                android:orientation="vertical"
-                                android:padding="12dp"
                                 android:layout_width="match_parent"
-                                android:layout_height="wrap_content">
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
 
                                 <com.google.android.material.textview.MaterialTextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
+                                    android:layout_marginBottom="8dp"
                                     android:text="Defect Points"
-                                    android:textStyle="bold"
-                                    android:layout_marginBottom="8dp"/>
+                                    android:textColor="?attr/colorOnSurface"
+                                    android:textStyle="bold" />
 
                                 <LinearLayout
                                     android:id="@+id/llDefectsContainer"
-                                    android:orientation="vertical"
                                     android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"/>
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical" />
+
                             </LinearLayout>
+
                         </com.google.android.material.card.MaterialCardView>
 
-                        <!-- Action buttons -->
-                        <LinearLayout
+
+
+                        <com.google.android.material.textview.MaterialTextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center">
+                            android:layout_marginBottom="12dp"
+                            android:gravity="center"
+                            android:text="The mattress location changes only after the server confirms a successful Reprocess transaction."
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="11sp" />
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/updateStageBtn"
-                                android:layout_width="0dp"
-                                android:layout_height="48dp"
-                                android:layout_weight="1"
-                                android:text="Update"
-                                android:textSize="14sp"
-                                android:contentDescription="Update stage to reprocess"
-                                style="@style/Widget.Material3.Button.TonalButton"
-                                android:layout_marginEnd="8dp"/>
-                        </LinearLayout>
+
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/updateStageBtn"
+                            android:layout_width="match_parent"
+                            android:layout_height="52dp"
+                            android:contentDescription="Review and start mattress Reprocess"
+                            android:text="Review &amp; Start Reprocess"
+                            android:textAllCaps="false"
+                            android:textSize="15sp"
+                            app:cornerRadius="14dp" />
 
                     </LinearLayout>
 
-                    <!-- Small clear and print icon on top-right of the card -->
+
+
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
                         android:layout_gravity="end|top"
-                        android:layout_margin="8dp">
+                        android:layout_margin="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
                         <ImageButton
                             android:id="@+id/ivCardPrint"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:contentDescription="Print label"
                             android:src="@drawable/ic_print"
-                            app:tint="?attr/colorOnSurface"
-                            android:visibility="gone"/>
+                            android:visibility="gone"
+                            app:tint="?attr/colorOnSurface" />
 
                         <ImageButton
                             android:id="@+id/ivCardClear"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:contentDescription="Clear product"
-                            app:tint="?attr/colorOnSurface"
                             android:scaleType="center"
                             android:src="@drawable/ic_clear"
-                            android:visibility="gone"/>
+                            android:visibility="gone"
+                            app:tint="?attr/colorOnSurface" />
 
                     </LinearLayout>
 
                 </FrameLayout>
+
             </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
+
     </androidx.core.widget.NestedScrollView>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

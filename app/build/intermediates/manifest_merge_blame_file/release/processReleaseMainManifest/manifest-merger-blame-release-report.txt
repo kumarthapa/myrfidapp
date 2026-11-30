@@ -1,0 +1,504 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.sleepcompany.rfidapp"
+4    android:versionCode="23"
+5    android:versionName="1.0.23" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="24"
+9        android:targetSdkVersion="34" />
+10
+11    <!-- REQUIRED for APK install visibility (Android 11+) -->
+12    <queries>
+12-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:5:5-10:15
+13        <intent>
+13-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:6:9-9:18
+14            <action android:name="android.intent.action.VIEW" />
+14-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:7:13-65
+14-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:7:21-62
+15
+16            <data android:mimeType="application/vnd.android.package-archive" />
+16-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:8:13-80
+16-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:8:19-77
+17        </intent>
+18    </queries>
+19
+20    <!-- Permissions -->
+21    <uses-permission android:name="android.permission.INTERNET" />
+21-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:13:5-67
+21-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:13:22-64
+22    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+22-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:14:5-79
+22-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:14:22-76
+23    <!-- Android 13+ notification permission -->
+24    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+24-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:16:5-77
+24-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:16:22-74
+25
+26    <!-- Bluetooth pre-Android 12 -->
+27    <uses-permission
+27-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:19:5-95
+28        android:name="android.permission.BLUETOOTH"
+28-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:19:22-65
+29        android:maxSdkVersion="30" />
+29-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:19:66-92
+30    <uses-permission
+30-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:20:5-101
+31        android:name="android.permission.BLUETOOTH_ADMIN"
+31-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:20:22-71
+32        android:maxSdkVersion="30" />
+32-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:20:72-98
+33
+34    <!-- Bluetooth Android 12+ -->
+35    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+35-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:23:5-76
+35-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:23:22-73
+36    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+36-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:24:5-73
+36-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:24:22-70
+37
+38    <!-- Location permissions for scanning -->
+39    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+39-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:27:5-79
+39-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:27:22-76
+40    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+40-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:28:5-81
+40-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:28:22-78
+41
+42    <!-- Foreground service -->
+43    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+43-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:31:5-77
+43-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:31:22-74
+44
+45    <!-- APK install permission -->
+46    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+46-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:34:5-83
+46-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:34:22-80
+47
+48    <!-- Hardware features -->
+49    <uses-feature
+49-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:37:5-87
+50        android:name="android.hardware.bluetooth"
+50-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:37:19-60
+51        android:required="true" />
+51-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:37:61-84
+52    <uses-feature
+52-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:38:5-91
+53        android:name="android.hardware.bluetooth_le"
+53-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:38:19-63
+54        android:required="false" />
+54-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:38:64-88
+55
+56    <uses-permission android:name="android.permission.WAKE_LOCK" /> <!-- Required by older versions of Google Play services to create IID tokens -->
+56-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:24:5-68
+56-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:24:22-65
+57    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
+57-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:26:5-82
+57-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:26:22-79
+58
+59    <permission
+59-->[androidx.core:core:1.13.1] /home/treewalker/.gradle/caches/8.12/transforms/ca3069081cd42ba75ec417e72947343d/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
+60        android:name="com.sleepcompany.rfidapp.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+60-->[androidx.core:core:1.13.1] /home/treewalker/.gradle/caches/8.12/transforms/ca3069081cd42ba75ec417e72947343d/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
+61        android:protectionLevel="signature" />
+61-->[androidx.core:core:1.13.1] /home/treewalker/.gradle/caches/8.12/transforms/ca3069081cd42ba75ec417e72947343d/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
+62
+63    <uses-permission android:name="com.sleepcompany.rfidapp.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+63-->[androidx.core:core:1.13.1] /home/treewalker/.gradle/caches/8.12/transforms/ca3069081cd42ba75ec417e72947343d/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
+63-->[androidx.core:core:1.13.1] /home/treewalker/.gradle/caches/8.12/transforms/ca3069081cd42ba75ec417e72947343d/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
+64
+65    <application
+65-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:40:5-112:19
+66        android:name="com.sleepcompany.rfidapp.MyApp"
+66-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:41:9-30
+67        android:allowBackup="true"
+67-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:44:9-35
+68        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+68-->[androidx.core:core:1.13.1] /home/treewalker/.gradle/caches/8.12/transforms/ca3069081cd42ba75ec417e72947343d/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
+69        android:extractNativeLibs="false"
+70        android:icon="@drawable/ic_brand_logo"
+70-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:45:9-47
+71        android:label="@string/app_name"
+71-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:47:9-41
+72        android:networkSecurityConfig="@xml/network_security_config"
+72-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:42:9-69
+73        android:roundIcon="@drawable/ic_brand_logo"
+73-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:46:9-52
+74        android:supportsRtl="true"
+74-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:48:9-35
+75        android:theme="@style/Theme.SleepCompanyWeb"
+75-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:49:9-53
+76        android:usesCleartextTraffic="true" >
+76-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:43:9-44
+77
+78        <!-- Firebase Cloud Messaging service -->
+79        <service
+79-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:52:9-58:19
+80            android:name="com.sleepcompany.rfidapp.AppFirebaseMessagingService"
+80-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:53:13-56
+81            android:exported="false" >
+81-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:54:13-37
+82            <intent-filter>
+82-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:55:13-57:29
+83                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+83-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:56:17-78
+83-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:56:25-75
+84            </intent-filter>
+85        </service>
+86
+87        <activity
+87-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:59:9-62:60
+88            android:name="com.sleepcompany.rfidapp.UpdateInstallActivity"
+88-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:60:13-50
+89            android:exported="false"
+89-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:61:13-37
+90            android:theme="@style/Theme.SleepCompanyWeb" />
+90-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:62:13-57
+91
+92        <receiver
+92-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:63:9-69:20
+93            android:name="com.sleepcompany.rfidapp.UpdateDownloadReceiver"
+93-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:64:13-51
+94            android:exported="true" >
+94-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:65:13-36
+95            <intent-filter>
+95-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:66:13-68:29
+96                <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
+96-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:67:17-82
+96-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:67:25-79
+97            </intent-filter>
+98        </receiver>
+99
+100        <!-- Launcher -->
+101        <activity
+101-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:72:9-80:20
+102            android:name="com.sleepcompany.rfidapp.LauncherActivity"
+102-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:73:13-45
+103            android:exported="true"
+103-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:74:13-36
+104            android:theme="@style/Theme.SleepCompanyWeb" >
+104-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:75:13-57
+105            <intent-filter>
+105-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:76:13-79:29
+106                <action android:name="android.intent.action.MAIN" />
+106-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:77:17-69
+106-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:77:25-66
+107
+108                <category android:name="android.intent.category.LAUNCHER" />
+108-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:78:17-77
+108-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:78:27-74
+109            </intent-filter>
+110        </activity>
+111        <activity
+111-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:82:9-85:60
+112            android:name="com.sleepcompany.rfidapp.LoginActivity"
+112-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:83:13-42
+113            android:exported="false"
+113-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:84:13-37
+114            android:theme="@style/Theme.SleepCompanyWeb" />
+114-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:85:13-57
+115
+116        <!-- Other Activities -->
+117        <activity
+117-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:88:9-80
+118            android:name="com.sleepcompany.rfidapp.DashboardActivity"
+118-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:88:19-52
+119            android:exported="false" />
+119-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:88:53-77
+120        <activity
+120-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:89:9-79
+121            android:name="com.sleepcompany.rfidapp.ProductsActivity"
+121-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:89:19-51
+122            android:exported="false" />
+122-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:89:52-76
+123        <activity
+123-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:90:9-102
+124            android:name="com.sleepcompany.rfidapp.ScannerActivity"
+124-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:90:19-50
+125            android:exported="false"
+125-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:90:51-75
+126            android:label="Scanner" />
+126-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:90:76-99
+127        <activity
+127-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:91:9-80
+128            android:name="com.sleepcompany.rfidapp.WriteTagsActivity"
+128-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:91:19-52
+129            android:exported="false" />
+129-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:91:53-77
+130        <activity
+130-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:92:9-85
+131            android:name="com.sleepcompany.rfidapp.WriteTagDetailActivity"
+131-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:92:19-57
+132            android:exported="false" />
+132-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:92:58-82
+133        <activity
+133-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:93:9-80
+134            android:name="com.sleepcompany.rfidapp.ReprocessActivity"
+134-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:93:19-52
+135            android:exported="false" />
+135-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:93:53-77
+136        <activity
+136-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:94:9-79
+137            android:name="com.sleepcompany.rfidapp.SettingsActivity"
+137-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:94:19-51
+138            android:exported="false" />
+138-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:94:52-76
+139        <activity
+139-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:96:9-100:60
+140            android:name="com.sleepcompany.rfidapp.BtConfigActivity"
+140-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:97:13-45
+141            android:exported="false"
+141-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:98:13-37
+142            android:label="Bluetooth Config"
+142-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:99:13-45
+143            android:theme="@style/Theme.SleepCompanyWeb" />
+143-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:100:13-57
+144
+145        <provider
+146            android:name="androidx.core.content.FileProvider"
+146-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:103:13-62
+147            android:authorities="com.sleepcompany.rfidapp.fileprovider"
+147-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:104:13-64
+148            android:exported="false"
+148-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:105:13-37
+149            android:grantUriPermissions="true" >
+149-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:106:13-47
+150            <meta-data
+150-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:107:13-109:54
+151                android:name="android.support.FILE_PROVIDER_PATHS"
+151-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:108:17-67
+152                android:resource="@xml/file_paths" />
+152-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:109:17-51
+153        </provider>
+154
+155        <receiver
+155-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:29:9-40:20
+156            android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver"
+156-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:30:13-78
+157            android:exported="true"
+157-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:31:13-36
+158            android:permission="com.google.android.c2dm.permission.SEND" >
+158-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:32:13-73
+159            <intent-filter>
+159-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:33:13-35:29
+160                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+160-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:34:17-81
+160-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:34:25-78
+161            </intent-filter>
+162
+163            <meta-data
+163-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:37:13-39:40
+164                android:name="com.google.android.gms.cloudmessaging.FINISHED_AFTER_HANDLED"
+164-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:38:17-92
+165                android:value="true" />
+165-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:39:17-37
+166        </receiver>
+167        <!--
+168             FirebaseMessagingService performs security checks at runtime,
+169             but set to not exported to explicitly avoid allowing another app to call it.
+170        -->
+171        <service
+171-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:46:9-53:19
+172            android:name="com.google.firebase.messaging.FirebaseMessagingService"
+172-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:47:13-82
+173            android:directBootAware="true"
+173-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:48:13-43
+174            android:exported="false" >
+174-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:49:13-37
+175            <intent-filter android:priority="-500" >
+175-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:55:13-57:29
+176                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+176-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:56:17-78
+176-->/home/treewalker/TreewalkerProjects/SleepCompany/SleepCompanyTrackerApp/app/src/main/AndroidManifest.xml:56:25-75
+177            </intent-filter>
+178        </service>
+179        <service
+179-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:54:9-63:19
+180            android:name="com.google.firebase.components.ComponentDiscoveryService"
+180-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:55:13-84
+181            android:directBootAware="true"
+181-->[com.google.firebase:firebase-common:21.0.0] /home/treewalker/.gradle/caches/8.12/transforms/d1d0fbb9e1ea2aa9dae2be3fefbc5b14/transformed/firebase-common-21.0.0/AndroidManifest.xml:32:13-43
+182            android:exported="false" >
+182-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:56:13-37
+183            <meta-data
+183-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:57:13-59:85
+184                android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingKtxRegistrar"
+184-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:58:17-122
+185                android:value="com.google.firebase.components.ComponentRegistrar" />
+185-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:59:17-82
+186            <meta-data
+186-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:60:13-62:85
+187                android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar"
+187-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:61:17-119
+188                android:value="com.google.firebase.components.ComponentRegistrar" />
+188-->[com.google.firebase:firebase-messaging:24.1.0] /home/treewalker/.gradle/caches/8.12/transforms/8c5cb1d2aa47f0b9084fb714b945c2a8/transformed/firebase-messaging-24.1.0/AndroidManifest.xml:62:17-82
+189            <meta-data
+189-->[com.google.firebase:firebase-installations:18.0.0] /home/treewalker/.gradle/caches/8.12/transforms/a9083950276a8bbfb6d7fb308873619f/transformed/firebase-installations-18.0.0/AndroidManifest.xml:15:13-17:85
+190                android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsKtxRegistrar"
+190-->[com.google.firebase:firebase-installations:18.0.0] /home/treewalker/.gradle/caches/8.12/transforms/a9083950276a8bbfb6d7fb308873619f/transformed/firebase-installations-18.0.0/AndroidManifest.xml:16:17-130
+191                android:value="com.google.firebase.components.ComponentRegistrar" />
+191-->[com.google.firebase:firebase-installations:18.0.0] /home/treewalker/.gradle/caches/8.12/transforms/a9083950276a8bbfb6d7fb308873619f/transformed/firebase-installations-18.0.0/AndroidManifest.xml:17:17-82
+192            <meta-data
+192-->[com.google.firebase:firebase-installations:18.0.0] /home/treewalker/.gradle/caches/8.12/transforms/a9083950276a8bbfb6d7fb308873619f/transformed/firebase-installations-18.0.0/AndroidManifest.xml:18:13-20:85
+193                android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar"
+193-->[com.google.firebase:firebase-installations:18.0.0] /home/treewalker/.gradle/caches/8.12/transforms/a9083950276a8bbfb6d7fb308873619f/transformed/firebase-installations-18.0.0/AndroidManifest.xml:19:17-127
+194                android:value="com.google.firebase.components.ComponentRegistrar" />
+194-->[com.google.firebase:firebase-installations:18.0.0] /home/treewalker/.gradle/caches/8.12/transforms/a9083950276a8bbfb6d7fb308873619f/transformed/firebase-installations-18.0.0/AndroidManifest.xml:20:17-82
+195            <meta-data
+195-->[com.google.firebase:firebase-common-ktx:21.0.0] /home/treewalker/.gradle/caches/8.12/transforms/3b4853f39e4f4dbe17f348369fd6d15c/transformed/firebase-common-ktx-21.0.0/AndroidManifest.xml:12:13-14:85
+196                android:name="com.google.firebase.components:com.google.firebase.ktx.FirebaseCommonLegacyRegistrar"
+196-->[com.google.firebase:firebase-common-ktx:21.0.0] /home/treewalker/.gradle/caches/8.12/transforms/3b4853f39e4f4dbe17f348369fd6d15c/transformed/firebase-common-ktx-21.0.0/AndroidManifest.xml:13:17-116
+197                android:value="com.google.firebase.components.ComponentRegistrar" />
+197-->[com.google.firebase:firebase-common-ktx:21.0.0] /home/treewalker/.gradle/caches/8.12/transforms/3b4853f39e4f4dbe17f348369fd6d15c/transformed/firebase-common-ktx-21.0.0/AndroidManifest.xml:14:17-82
+198            <meta-data
+198-->[com.google.firebase:firebase-common:21.0.0] /home/treewalker/.gradle/caches/8.12/transforms/d1d0fbb9e1ea2aa9dae2be3fefbc5b14/transformed/firebase-common-21.0.0/AndroidManifest.xml:35:13-37:85
+199                android:name="com.google.firebase.components:com.google.firebase.FirebaseCommonKtxRegistrar"
+199-->[com.google.firebase:firebase-common:21.0.0] /home/treewalker/.gradle/caches/8.12/transforms/d1d0fbb9e1ea2aa9dae2be3fefbc5b14/transformed/firebase-common-21.0.0/AndroidManifest.xml:36:17-109
+200                android:value="com.google.firebase.components.ComponentRegistrar" />
+200-->[com.google.firebase:firebase-common:21.0.0] /home/treewalker/.gradle/caches/8.12/transforms/d1d0fbb9e1ea2aa9dae2be3fefbc5b14/transformed/firebase-common-21.0.0/AndroidManifest.xml:37:17-82
+201            <meta-data
+201-->[com.google.firebase:firebase-datatransport:18.2.0] /home/treewalker/.gradle/caches/8.12/transforms/304023a0804c91561d04d5ddabb8b488/transformed/firebase-datatransport-18.2.0/AndroidManifest.xml:25:13-27:85
+202                android:name="com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar"
+202-->[com.google.firebase:firebase-datatransport:18.2.0] /home/treewalker/.gradle/caches/8.12/transforms/304023a0804c91561d04d5ddabb8b488/transformed/firebase-datatransport-18.2.0/AndroidManifest.xml:26:17-115
+203                android:value="com.google.firebase.components.ComponentRegistrar" />
+203-->[com.google.firebase:firebase-datatransport:18.2.0] /home/treewalker/.gradle/caches/8.12/transforms/304023a0804c91561d04d5ddabb8b488/transformed/firebase-datatransport-18.2.0/AndroidManifest.xml:27:17-82
+204        </service>
+205
+206        <activity
+206-->[com.google.android.gms:play-services-base:18.0.1] /home/treewalker/.gradle/caches/8.12/transforms/a51e153cc0d76b67f876b619e172c787/transformed/play-services-base-18.0.1/AndroidManifest.xml:20:9-22:45
+207            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+207-->[com.google.android.gms:play-services-base:18.0.1] /home/treewalker/.gradle/caches/8.12/transforms/a51e153cc0d76b67f876b619e172c787/transformed/play-services-base-18.0.1/AndroidManifest.xml:20:19-85
+208            android:exported="false"
+208-->[com.google.android.gms:play-services-base:18.0.1] /home/treewalker/.gradle/caches/8.12/transforms/a51e153cc0d76b67f876b619e172c787/transformed/play-services-base-18.0.1/AndroidManifest.xml:22:19-43
+209            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+209-->[com.google.android.gms:play-services-base:18.0.1] /home/treewalker/.gradle/caches/8.12/transforms/a51e153cc0d76b67f876b619e172c787/transformed/play-services-base-18.0.1/AndroidManifest.xml:21:19-78
+210
+211        <provider
+211-->[com.google.firebase:firebase-common:21.0.0] /home/treewalker/.gradle/caches/8.12/transforms/d1d0fbb9e1ea2aa9dae2be3fefbc5b14/transformed/firebase-common-21.0.0/AndroidManifest.xml:23:9-28:39
+212            android:name="com.google.firebase.provider.FirebaseInitProvider"
+212-->[com.google.firebase:firebase-common:21.0.0] /home/treewalker/.gradle/caches/8.12/transforms/d1d0fbb9e1ea2aa9dae2be3fefbc5b14/transformed/firebase-common-21.0.0/AndroidManifest.xml:24:13-77
+213            android:authorities="com.sleepcompany.rfidapp.firebaseinitprovider"
+213-->[com.google.firebase:firebase-common:21.0.0] /home/treewalker/.gradle/caches/8.12/transforms/d1d0fbb9e1ea2aa9dae2be3fefbc5b14/transformed/firebase-common-21.0.0/AndroidManifest.xml:25:13-72
+214            android:directBootAware="true"
+214-->[com.google.firebase:firebase-common:21.0.0] /home/treewalker/.gradle/caches/8.12/transforms/d1d0fbb9e1ea2aa9dae2be3fefbc5b14/transformed/firebase-common-21.0.0/AndroidManifest.xml:26:13-43
+215            android:exported="false"
+215-->[com.google.firebase:firebase-common:21.0.0] /home/treewalker/.gradle/caches/8.12/transforms/d1d0fbb9e1ea2aa9dae2be3fefbc5b14/transformed/firebase-common-21.0.0/AndroidManifest.xml:27:13-37
+216            android:initOrder="100" />
+216-->[com.google.firebase:firebase-common:21.0.0] /home/treewalker/.gradle/caches/8.12/transforms/d1d0fbb9e1ea2aa9dae2be3fefbc5b14/transformed/firebase-common-21.0.0/AndroidManifest.xml:28:13-36
+217        <provider
+217-->[androidx.emoji2:emoji2:1.3.0] /home/treewalker/.gradle/caches/8.12/transforms/a0ac141c3e7d36a917fd8f03abf7c2eb/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+218            android:name="androidx.startup.InitializationProvider"
+218-->[androidx.emoji2:emoji2:1.3.0] /home/treewalker/.gradle/caches/8.12/transforms/a0ac141c3e7d36a917fd8f03abf7c2eb/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
+219            android:authorities="com.sleepcompany.rfidapp.androidx-startup"
+219-->[androidx.emoji2:emoji2:1.3.0] /home/treewalker/.gradle/caches/8.12/transforms/a0ac141c3e7d36a917fd8f03abf7c2eb/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
+220            android:exported="false" >
+220-->[androidx.emoji2:emoji2:1.3.0] /home/treewalker/.gradle/caches/8.12/transforms/a0ac141c3e7d36a917fd8f03abf7c2eb/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
+221            <meta-data
+221-->[androidx.emoji2:emoji2:1.3.0] /home/treewalker/.gradle/caches/8.12/transforms/a0ac141c3e7d36a917fd8f03abf7c2eb/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+222                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+222-->[androidx.emoji2:emoji2:1.3.0] /home/treewalker/.gradle/caches/8.12/transforms/a0ac141c3e7d36a917fd8f03abf7c2eb/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+223                android:value="androidx.startup" />
+223-->[androidx.emoji2:emoji2:1.3.0] /home/treewalker/.gradle/caches/8.12/transforms/a0ac141c3e7d36a917fd8f03abf7c2eb/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+224            <meta-data
+224-->[androidx.lifecycle:lifecycle-process:2.8.6] /home/treewalker/.gradle/caches/8.12/transforms/5c8fb6fd0e1b704d07b43233da5f3a67/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:29:13-31:52
+225                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+225-->[androidx.lifecycle:lifecycle-process:2.8.6] /home/treewalker/.gradle/caches/8.12/transforms/5c8fb6fd0e1b704d07b43233da5f3a67/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:30:17-78
+226                android:value="androidx.startup" />
+226-->[androidx.lifecycle:lifecycle-process:2.8.6] /home/treewalker/.gradle/caches/8.12/transforms/5c8fb6fd0e1b704d07b43233da5f3a67/transformed/lifecycle-process-2.8.6/AndroidManifest.xml:31:17-49
+227            <meta-data
+227-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
+228                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+228-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
+229                android:value="androidx.startup" />
+229-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
+230        </provider>
+231
+232        <uses-library
+232-->[androidx.window:window:1.0.0] /home/treewalker/.gradle/caches/8.12/transforms/d1ffe0f12ac09edb1bb6ccc03d920c3e/transformed/window-1.0.0/AndroidManifest.xml:25:9-27:40
+233            android:name="androidx.window.extensions"
+233-->[androidx.window:window:1.0.0] /home/treewalker/.gradle/caches/8.12/transforms/d1ffe0f12ac09edb1bb6ccc03d920c3e/transformed/window-1.0.0/AndroidManifest.xml:26:13-54
+234            android:required="false" />
+234-->[androidx.window:window:1.0.0] /home/treewalker/.gradle/caches/8.12/transforms/d1ffe0f12ac09edb1bb6ccc03d920c3e/transformed/window-1.0.0/AndroidManifest.xml:27:13-37
+235        <uses-library
+235-->[androidx.window:window:1.0.0] /home/treewalker/.gradle/caches/8.12/transforms/d1ffe0f12ac09edb1bb6ccc03d920c3e/transformed/window-1.0.0/AndroidManifest.xml:28:9-30:40
+236            android:name="androidx.window.sidecar"
+236-->[androidx.window:window:1.0.0] /home/treewalker/.gradle/caches/8.12/transforms/d1ffe0f12ac09edb1bb6ccc03d920c3e/transformed/window-1.0.0/AndroidManifest.xml:29:13-51
+237            android:required="false" />
+237-->[androidx.window:window:1.0.0] /home/treewalker/.gradle/caches/8.12/transforms/d1ffe0f12ac09edb1bb6ccc03d920c3e/transformed/window-1.0.0/AndroidManifest.xml:30:13-37
+238
+239        <meta-data
+239-->[com.google.android.gms:play-services-basement:18.3.0] /home/treewalker/.gradle/caches/8.12/transforms/4bd99ad52a857c46eb8f50310d3e928b/transformed/play-services-basement-18.3.0/AndroidManifest.xml:21:9-23:69
+240            android:name="com.google.android.gms.version"
+240-->[com.google.android.gms:play-services-basement:18.3.0] /home/treewalker/.gradle/caches/8.12/transforms/4bd99ad52a857c46eb8f50310d3e928b/transformed/play-services-basement-18.3.0/AndroidManifest.xml:22:13-58
+241            android:value="@integer/google_play_services_version" />
+241-->[com.google.android.gms:play-services-basement:18.3.0] /home/treewalker/.gradle/caches/8.12/transforms/4bd99ad52a857c46eb8f50310d3e928b/transformed/play-services-basement-18.3.0/AndroidManifest.xml:23:13-66
+242
+243        <service
+243-->[com.google.android.datatransport:transport-backend-cct:3.1.9] /home/treewalker/.gradle/caches/8.12/transforms/6f85d34d13222bd7425beac6a1f3ee3c/transformed/transport-backend-cct-3.1.9/AndroidManifest.xml:28:9-34:19
+244            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+244-->[com.google.android.datatransport:transport-backend-cct:3.1.9] /home/treewalker/.gradle/caches/8.12/transforms/6f85d34d13222bd7425beac6a1f3ee3c/transformed/transport-backend-cct-3.1.9/AndroidManifest.xml:29:13-103
+245            android:exported="false" >
+245-->[com.google.android.datatransport:transport-backend-cct:3.1.9] /home/treewalker/.gradle/caches/8.12/transforms/6f85d34d13222bd7425beac6a1f3ee3c/transformed/transport-backend-cct-3.1.9/AndroidManifest.xml:30:13-37
+246            <meta-data
+246-->[com.google.android.datatransport:transport-backend-cct:3.1.9] /home/treewalker/.gradle/caches/8.12/transforms/6f85d34d13222bd7425beac6a1f3ee3c/transformed/transport-backend-cct-3.1.9/AndroidManifest.xml:31:13-33:39
+247                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+247-->[com.google.android.datatransport:transport-backend-cct:3.1.9] /home/treewalker/.gradle/caches/8.12/transforms/6f85d34d13222bd7425beac6a1f3ee3c/transformed/transport-backend-cct-3.1.9/AndroidManifest.xml:32:17-94
+248                android:value="cct" />
+248-->[com.google.android.datatransport:transport-backend-cct:3.1.9] /home/treewalker/.gradle/caches/8.12/transforms/6f85d34d13222bd7425beac6a1f3ee3c/transformed/transport-backend-cct-3.1.9/AndroidManifest.xml:33:17-36
+249        </service>
+250        <service
+250-->[com.google.android.datatransport:transport-runtime:3.1.9] /home/treewalker/.gradle/caches/8.12/transforms/b2a404c4901dfe4f0941da304e60f3dc/transformed/transport-runtime-3.1.9/AndroidManifest.xml:26:9-30:19
+251            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
+251-->[com.google.android.datatransport:transport-runtime:3.1.9] /home/treewalker/.gradle/caches/8.12/transforms/b2a404c4901dfe4f0941da304e60f3dc/transformed/transport-runtime-3.1.9/AndroidManifest.xml:27:13-117
+252            android:exported="false"
+252-->[com.google.android.datatransport:transport-runtime:3.1.9] /home/treewalker/.gradle/caches/8.12/transforms/b2a404c4901dfe4f0941da304e60f3dc/transformed/transport-runtime-3.1.9/AndroidManifest.xml:28:13-37
+253            android:permission="android.permission.BIND_JOB_SERVICE" >
+253-->[com.google.android.datatransport:transport-runtime:3.1.9] /home/treewalker/.gradle/caches/8.12/transforms/b2a404c4901dfe4f0941da304e60f3dc/transformed/transport-runtime-3.1.9/AndroidManifest.xml:29:13-69
+254        </service>
+255
+256        <receiver
+256-->[com.google.android.datatransport:transport-runtime:3.1.9] /home/treewalker/.gradle/caches/8.12/transforms/b2a404c4901dfe4f0941da304e60f3dc/transformed/transport-runtime-3.1.9/AndroidManifest.xml:32:9-34:40
+257            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
+257-->[com.google.android.datatransport:transport-runtime:3.1.9] /home/treewalker/.gradle/caches/8.12/transforms/b2a404c4901dfe4f0941da304e60f3dc/transformed/transport-runtime-3.1.9/AndroidManifest.xml:33:13-132
+258            android:exported="false" />
+258-->[com.google.android.datatransport:transport-runtime:3.1.9] /home/treewalker/.gradle/caches/8.12/transforms/b2a404c4901dfe4f0941da304e60f3dc/transformed/transport-runtime-3.1.9/AndroidManifest.xml:34:13-37
+259        <receiver
+259-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
+260            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+260-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
+261            android:directBootAware="false"
+261-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
+262            android:enabled="true"
+262-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
+263            android:exported="true"
+263-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
+264            android:permission="android.permission.DUMP" >
+264-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
+265            <intent-filter>
+265-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
+266                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+266-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
+266-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
+267            </intent-filter>
+268            <intent-filter>
+268-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
+269                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+269-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
+269-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
+270            </intent-filter>
+271            <intent-filter>
+271-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
+272                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+272-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
+272-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
+273            </intent-filter>
+274            <intent-filter>
+274-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
+275                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+275-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
+275-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/treewalker/.gradle/caches/8.12/transforms/fbe9148b7968e088774f2eab30864cd3/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
+276            </intent-filter>
+277        </receiver>
+278    </application>
+279
+280</manifest>

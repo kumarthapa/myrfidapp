@@ -1,21 +1,45 @@
 package com.sleepcompany.rfidapp.network;
 
+import com.google.gson.annotations.SerializedName;
+
 public class CreateLicenseRequest {
-    private String device_id;
-    private String end_date; // ISO date string (yyyy-MM-dd) or your preferred format
+
+    @SerializedName("device_id")
+    private String deviceId;
+
+    @SerializedName("end_date")
+    private String endDate;
+
+    @SerializedName("status")
     private String status;
 
-    public CreateLicenseRequest(String device_id, String end_date, String status) {
-        this.device_id = device_id;
-        this.end_date = end_date;
+    @SerializedName("current_version_code")
+    private Integer currentVersionCode;
+
+    public CreateLicenseRequest(String deviceId,
+                                String endDate,
+                                String status,
+                                Integer currentVersionCode) {
+        this.deviceId = deviceId;
+        this.endDate = endDate;
         this.status = status;
+        this.currentVersionCode = currentVersionCode;
     }
 
-    // getters & setters (if needed by Gson/Retrofit)
-    public String getDevice_id() { return device_id; }
-    public void setDevice_id(String device_id) { this.device_id = device_id; }
-    public String getEnd_date() { return end_date; }
-    public void setEnd_date(String end_date) { this.end_date = end_date; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    // Getters (optional, Gson does not require them)
+    public String getDeviceId() {
+        return deviceId;
+    }
+
+    public String getEndDate() {
+        return endDate;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public Integer getCurrentVersionCode() {
+        return currentVersionCode;
+    }
 }

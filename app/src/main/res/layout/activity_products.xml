@@ -20,12 +20,25 @@
 
             <com.google.android.material.appbar.MaterialToolbar
                 android:id="@+id/toolbar"
+                style="@style/Widget.Material3.Toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
                 app:title="Production Tracking"
                 app:titleTextColor="?attr/colorOnSurface"
-                app:navigationIcon="@drawable/ic_menu_24dp"
-                style="@style/Widget.Material3.Toolbar" />
+                app:navigationIcon="@drawable/ic_menu_24dp" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tvOfflineIndicator"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                android:text="Offline mode is active"
+                android:textStyle="bold"
+                android:textColor="@android:color/white"
+                android:background="#D32F2F"
+                android:gravity="center"
+                android:padding="8dp"
+                android:textSize="14sp" />
 
         </com.google.android.material.appbar.AppBarLayout>
 
@@ -79,9 +92,10 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="40dp"
                                 android:text="Refresh"
+                                android:textAllCaps="false"
                                 app:icon="@drawable/ic_refresh_24dp"
-                                app:iconGravity="textStart"
-                                android:textAllCaps="false" />
+                                app:iconGravity="textStart" />
+
                         </LinearLayout>
 
                         <!-- Simple stats row (keeps original ids) -->
@@ -148,6 +162,7 @@
                             </LinearLayout>
 
                         </LinearLayout>
+
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

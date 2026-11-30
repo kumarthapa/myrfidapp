@@ -1,6 +1,5 @@
 package com.sleepcompany.rfidapp;
 
-import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.media.MediaPlayer;
@@ -17,7 +16,9 @@ import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
@@ -34,6 +35,7 @@ import com.sleepcompany.rfidapp.util.SnackbarHelper;
 import org.json.JSONObject;
 
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -46,9 +48,8 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Updated ReadTagDetailActivity (previously WriteTagDetailActivity).
- * - Auto-uppercase letters, validate 2-5 chars, first char 1-9.
- * - Keeps existing RFID scanning + server update behavior.
+ * Reads one RFID tag and appends a validated suffix to the product QA code.
+ * The update is sent directly to the backend API; backend validation is authoritative.
  */
 public class WriteTagDetailActivity extends BaseDrawerActivity {
 
@@ -59,34 +60,49 @@ public class WriteTagDetailActivity extends BaseDrawerActivity {
     public static final String RESULT_FINAL_QA = "result_final_qa";
 
     private static final String TAG = "WriteTagDetail";
-
-    private MaterialTextView tvTitleQaCode, tvTitleName, tvTitleModel, tvValidation;
-    private MaterialTextView tvScannedTag, tvScanStatus;
-    private TextInputEditText etExtraDetails;
-    private MaterialButton btnScan, btnWrite;
-
-    private UHFService mDevice;
-
-    private final AtomicBoolean isScanning = new AtomicBoolean(false);
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
-    private Future<?> scanFuture;
-
-    private String scannedTagId = null;
-    private String initialQaCode = null;
-
-    // hardware trigger keys
-    private static final int[] HARDWARE_KEYS = {142, KeyEvent.KEYCODE_F1, KeyEvent.KEYCODE_F2};
+    private static final int SCAN_TIMEOUT_MS = 3_000;
+    private static final int[] HARDWARE_KEYS = {
+            142,
+            KeyEvent.KEYCODE_F1,
+            KeyEvent.KEYCODE_F2
+    };
 
     /**
-     * Validation pattern:
-     * - Total length: 2 to 5 characters
-     * - First char: digit 1-9 (no leading zero)
-     * - Remaining: uppercase alphanumeric (letters or digits)
-     * Examples: 1K, 10G, 1234K, 11WEK, 345KH
+     * Two to five uppercase alphanumeric characters.
+     * The first character must be a digit from 0 to 9.
      */
-    private static final Pattern INPUT_PATTERN = Pattern.compile("^[1-9][A-Z0-9]{1,4}$");
+    private static final Pattern INPUT_PATTERN =
+            Pattern.compile("^[0-9][A-Z0-9]{1,4}$");
+
+    private MaterialTextView tvTitleQaCode;
+    private MaterialTextView tvTitleName;
+    private MaterialTextView tvTitleModel;
+    private MaterialTextView tvValidation;
+    private MaterialTextView tvScannedTag;
+    private MaterialTextView tvScanStatus;
+    private TextInputEditText etExtraDetails;
+    private MaterialButton btnScan;
+    private MaterialButton btnWrite;
+
+    private UHFService uhfDevice;
+
+    private final AtomicBoolean isScanning = new AtomicBoolean(false);
+    private final ExecutorService scanExecutor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    private Future<?> scanFuture;
+    private Call<BondingResponse> updateQaCall;
+    private Runnable scanTimeoutRunnable;
+    private Runnable finishRunnable;
+
+    private String scannedTagId;
+    private String initialQaCode;
+
     private volatile boolean hasFirstTag = false;
+    private boolean alertShown = false;
+    private boolean isSubmitting = false;
+    private boolean activityDestroyed = false;
+
     @Override
     protected int getLayoutResourceId() {
         return R.layout.activity_write_tag_detail;
@@ -95,25 +111,29 @@ public class WriteTagDetailActivity extends BaseDrawerActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_write_tag_detail);
 
+        // BaseDrawerActivity already called setContentView(). Calling it again
+        // here would replace the Activity content view.
         setupToolbar();
         bindViews();
         readIntentData();
-        initUiState();
-        initUhfDevice();
+        initializeUiState();
+        initializeUhfDevice();
         setupListeners();
     }
 
     private void setupToolbar() {
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
+        MaterialToolbar pageToolbar = findViewById(R.id.toolbar);
+
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             getSupportActionBar().setDisplayShowHomeEnabled(true);
             getSupportActionBar().setTitle("Read / Update QA");
         }
-        toolbar.setNavigationOnClickListener(v -> finish());
+
+        if (pageToolbar != null) {
+            pageToolbar.setNavigationOnClickListener(view -> handleBackNavigation());
+        }
     }
 
     private void bindViews() {
@@ -129,78 +149,72 @@ public class WriteTagDetailActivity extends BaseDrawerActivity {
     }
 
     private void readIntentData() {
-        Intent i = getIntent();
-        initialQaCode = i.getStringExtra(EXTRA_QA_CODE);
-        String name = i.getStringExtra(EXTRA_PRODUCT_NAME);
-        String model = i.getStringExtra(EXTRA_PRODUCT_MODEL);
+        Intent intent = getIntent();
 
-        tvTitleQaCode.setText(initialQaCode != null ? initialQaCode : "-");
-        tvTitleName.setText(name != null ? name : "-");
-        tvTitleModel.setText(model != null ? model : "-");
+        initialQaCode = safe(intent.getStringExtra(EXTRA_QA_CODE));
+        String productName = safe(intent.getStringExtra(EXTRA_PRODUCT_NAME));
+        String productModel = safe(intent.getStringExtra(EXTRA_PRODUCT_MODEL));
+
+        tvTitleQaCode.setText(initialQaCode.isEmpty() ? "-" : initialQaCode);
+        tvTitleName.setText(productName.isEmpty() ? "-" : productName);
+        tvTitleModel.setText(productModel.isEmpty() ? "-" : productModel);
     }
 
-    private void initUiState() {
+    private void initializeUiState() {
         tvScannedTag.setText("-");
         tvScanStatus.setVisibility(View.GONE);
 
-        // prevent accidental typing when not focused; allow manual entry through explicit touch
         etExtraDetails.setFocusable(false);
         etExtraDetails.setFocusableInTouchMode(false);
-        etExtraDetails.setFilters(new InputFilter[]{new InputFilter.LengthFilter(5)}); // max 5 chars
+        etExtraDetails.setFilters(new InputFilter[]{new InputFilter.LengthFilter(5)});
 
         btnScan.requestFocus();
-        updateWriteButtonState(); // parameterless delegates to reading current text
 
-        // if there is text (rare) validate it
-        String initialVal = etExtraDetails.getText() == null ? "" : etExtraDetails.getText().toString().trim();
-        validateInputAndUpdateUI(initialVal);
+        String initialValue = etExtraDetails.getText() == null
+                ? ""
+                : etExtraDetails.getText().toString().trim();
+
+        validateInputAndUpdateUi(initialValue);
+        updateWriteButtonState(initialValue);
     }
 
-    private void initUhfDevice() {
+    private void initializeUhfDevice() {
         try {
-            mDevice = UHFService.getInstance();
-            if (mDevice == null) throw new Exception("UHF hardware not available");
-            Log.d(TAG, "UHF device initialized");
+            uhfDevice = UHFService.getInstance();
+
+            if (uhfDevice == null) {
+                throw new IllegalStateException("UHF hardware is unavailable.");
+            }
+
+            Log.d(TAG, "UHF device initialized.");
         } catch (Exception e) {
-            mDevice = null;
-            Toast.makeText(this, "⚠ This device does not support UHF RFID scanning.", Toast.LENGTH_LONG).show();
-            Log.w(TAG, "UHFService not available", e);
+            uhfDevice = null;
+            Toast.makeText(
+                    this,
+                    "This device does not support UHF RFID scanning.",
+                    Toast.LENGTH_LONG
+            ).show();
+            Log.w(TAG, "UHF service is unavailable.", e);
         }
     }
 
-    private boolean alertShown = false; // class-level variable
-
     private void setupListeners() {
-
-        // Prevent typing if no tag scanned
-        etExtraDetails.setOnTouchListener((v, event) -> {
-            if (scannedTagId == null || scannedTagId.isEmpty()) {
-                if (!alertShown) {
-                    alertShown = true; // mark alert as shown
-                    new androidx.appcompat.app.AlertDialog.Builder(this)
-                            .setTitle("Scan Required")
-                            .setMessage("Please scan a tag first before entering details.")
-                            .setPositiveButton("OK", (dialog, which) -> alertShown = false) // reset flag
-                            .setCancelable(false) // force user to tap OK
-                            .show();
-                }
-                return true; // consume touch, prevent typing
-            } else {
-                // Allow typing if tag scanned
-                etExtraDetails.setFocusable(true);
-                etExtraDetails.setFocusableInTouchMode(true);
-                etExtraDetails.requestFocus();
-                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                if (imm != null) imm.showSoftInput(etExtraDetails, InputMethodManager.SHOW_IMPLICIT);
-                return false;
+        etExtraDetails.setOnTouchListener((view, event) -> {
+            if (isEmpty(scannedTagId)) {
+                showScanRequiredDialog("Please scan a tag before entering details.");
+                return true;
             }
+
+            etExtraDetails.setFocusable(true);
+            etExtraDetails.setFocusableInTouchMode(true);
+            etExtraDetails.requestFocus();
+            showKeyboard();
+            return false;
         });
 
-        // Focus change listener remains same
-        etExtraDetails.setOnFocusChangeListener((v, hasFocus) -> {
+        etExtraDetails.setOnFocusChangeListener((view, hasFocus) -> {
             if (!hasFocus) {
-                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                if (imm != null) imm.hideSoftInputFromWindow(etExtraDetails.getWindowToken(), 0);
+                hideKeyboard();
                 etExtraDetails.post(() -> {
                     etExtraDetails.setFocusable(false);
                     etExtraDetails.setFocusableInTouchMode(false);
@@ -208,407 +222,673 @@ public class WriteTagDetailActivity extends BaseDrawerActivity {
             }
         });
 
-        // TextWatcher remains same
         etExtraDetails.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override
-            public void afterTextChanged(Editable s) {
-                String val = s == null ? "" : s.toString();
+            public void beforeTextChanged(
+                    CharSequence text,
+                    int start,
+                    int count,
+                    int after
+            ) {
+                // No action required.
+            }
 
-                if (val.length() > 5) {
-                    String trimmed = val.substring(0, 5);
-                    etExtraDetails.removeTextChangedListener(this);
-                    etExtraDetails.setText(trimmed);
-                    etExtraDetails.setSelection(trimmed.length());
-                    etExtraDetails.addTextChangedListener(this);
-                    val = trimmed;
+            @Override
+            public void onTextChanged(
+                    CharSequence text,
+                    int start,
+                    int before,
+                    int count
+            ) {
+                // No action required.
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {
+                String original = editable == null ? "" : editable.toString();
+                String transformed = transformLettersToUpper(original);
+
+                if (transformed.length() > 5) {
+                    transformed = transformed.substring(0, 5);
                 }
 
-                String transformed = transformLettersToUpper(val);
-                if (!val.equals(transformed)) {
-                    int sel = etExtraDetails.getSelectionStart();
+                if (!original.equals(transformed)) {
+                    int selection = etExtraDetails.getSelectionStart();
+
                     etExtraDetails.removeTextChangedListener(this);
                     etExtraDetails.setText(transformed);
-                    int newPos = Math.min(transformed.length(), Math.max(0, sel));
-                    etExtraDetails.setSelection(newPos);
+                    etExtraDetails.setSelection(
+                            Math.min(transformed.length(), Math.max(0, selection))
+                    );
                     etExtraDetails.addTextChangedListener(this);
-                    val = transformed;
                 }
 
-                val = val.trim();
-                validateInputAndUpdateUI(val);
-                updateWriteButtonState(val);
+                String cleanValue = transformed.trim();
+                validateInputAndUpdateUi(cleanValue);
+                updateWriteButtonState(cleanValue);
             }
         });
 
-        // Scan button remains same
-        btnScan.setOnClickListener(v -> {
-            if (etExtraDetails.hasFocus()) etExtraDetails.clearFocus();
-            if (!isScanning.get()) startRFIDScan();
-            else stopRFIDScan();
-        });
+        btnScan.setOnClickListener(view -> toggleScan());
 
-        // Write button with alert if no tag scanned
-        btnWrite.setOnClickListener(v -> {
-            String extra = etExtraDetails.getText() == null ? "" : etExtraDetails.getText().toString().trim().toUpperCase();
-            if (!isValidInput(extra)) {
-                Toast.makeText(this, "Invalid extra details", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            if (scannedTagId == null || scannedTagId.isEmpty()) {
-                new androidx.appcompat.app.AlertDialog.Builder(this)
-                        .setTitle("Scan Required")
-                        .setMessage("Please scan a tag first before writing details.")
-                        .setPositiveButton("OK", null)
-                        .show();
+        btnWrite.setOnClickListener(view -> {
+            if (isSubmitting) {
                 return;
             }
 
-            final String finalQa = (initialQaCode != null ? initialQaCode : "") + extra;
-            showConfirmDialogAndUpdate(scannedTagId, finalQa,extra);
+            String extraCode = etExtraDetails.getText() == null
+                    ? ""
+                    : etExtraDetails.getText()
+                    .toString()
+                    .trim()
+                    .toUpperCase(Locale.ROOT);
+
+            if (!isValidInput(extraCode)) {
+                Toast.makeText(
+                        this,
+                        "Invalid extra details.",
+                        Toast.LENGTH_SHORT
+                ).show();
+                return;
+            }
+
+            if (isEmpty(scannedTagId)) {
+                showScanRequiredDialog(
+                        "Please scan a tag before updating the QA code."
+                );
+                return;
+            }
+
+            int productId = getIntent().getIntExtra(EXTRA_PRODUCT_ID, 0);
+            if (productId <= 0) {
+                showError("Product ID is missing.");
+                return;
+            }
+
+            String finalQa = initialQaCode + extraCode;
+            showConfirmDialogAndUpdate(
+                    productId,
+                    scannedTagId,
+                    finalQa,
+                    extraCode
+            );
         });
     }
 
-
-
-    /* ---------- Helper: transform letters to uppercase ---------- */
-    private String transformLettersToUpper(String input) {
-        if (input == null || input.length() == 0) return "";
-        StringBuilder sb = new StringBuilder(input.length());
-        for (int i = 0; i < input.length(); i++) {
-            char c = input.charAt(i);
-            if (Character.isLetter(c)) {
-                sb.append(Character.toUpperCase(c));
-            } else {
-                sb.append(c);
-            }
+    private void toggleScan() {
+        if (etExtraDetails.hasFocus()) {
+            etExtraDetails.clearFocus();
         }
-        return sb.toString();
+
+        if (isScanning.get()) {
+            stopRfidScan();
+        } else {
+            startRfidScan();
+        }
     }
 
-    /* ---------- Validation ---------- */
+    private void showScanRequiredDialog(String message) {
+        if (alertShown || activityDestroyed) {
+            return;
+        }
 
-    private void validateInputAndUpdateUI(String val) {
-        boolean isValid = validateInput(val);
-        // Use the transformed value when updating button state
-        updateWriteButtonState(val);
-        Log.d(TAG, "Input: '" + val + "' - Valid: " + isValid + " - Button enabled: " + btnWrite.isEnabled());
+        alertShown = true;
+        new AlertDialog.Builder(this)
+                .setTitle("Scan Required")
+                .setMessage(message)
+                .setPositiveButton("OK", (dialog, which) -> alertShown = false)
+                .setOnCancelListener(dialog -> alertShown = false)
+                .setCancelable(false)
+                .show();
     }
 
-    /**
-     * Parameterless helper kept for compatibility: reads current EditText, transforms and delegates.
-     */
+    private void showKeyboard() {
+        InputMethodManager inputMethodManager =
+                (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+
+        if (inputMethodManager != null) {
+            inputMethodManager.showSoftInput(
+                    etExtraDetails,
+                    InputMethodManager.SHOW_IMPLICIT
+            );
+        }
+    }
+
+    private void hideKeyboard() {
+        InputMethodManager inputMethodManager =
+                (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+
+        if (inputMethodManager != null) {
+            inputMethodManager.hideSoftInputFromWindow(
+                    etExtraDetails.getWindowToken(),
+                    0
+            );
+        }
+    }
+
+    private String transformLettersToUpper(String input) {
+        if (input == null || input.isEmpty()) {
+            return "";
+        }
+
+        StringBuilder transformed = new StringBuilder(input.length());
+        for (int index = 0; index < input.length(); index++) {
+            char character = input.charAt(index);
+            transformed.append(Character.isLetter(character)
+                    ? Character.toUpperCase(character)
+                    : character);
+        }
+
+        return transformed.toString();
+    }
+
+    private void validateInputAndUpdateUi(String value) {
+        String input = value == null ? "" : value;
+
+        if (input.isEmpty()) {
+            showValidation("Enter 2 to 5 characters. First must be digit 0-9.");
+        } else if (input.length() < 2) {
+            showValidation("Minimum 2 characters required.");
+        } else if (input.length() > 5) {
+            showValidation("Maximum 5 characters allowed.");
+        } else if (!isValidInput(input)) {
+            showValidation(
+                    "First character must be 0-9. Use only letters and digits."
+            );
+        } else {
+            tvValidation.setText("");
+            tvValidation.setVisibility(View.GONE);
+        }
+    }
+
+    private void showValidation(String message) {
+        tvValidation.setText(message);
+        tvValidation.setVisibility(View.VISIBLE);
+    }
+
+    private boolean isValidInput(String value) {
+        if (value == null) {
+            return false;
+        }
+
+        String input = value.trim().toUpperCase(Locale.ROOT);
+        return input.length() >= 2
+                && input.length() <= 5
+                && INPUT_PATTERN.matcher(input).matches();
+    }
+
     private void updateWriteButtonState() {
-        String currentInput = etExtraDetails.getText() == null ? "" : etExtraDetails.getText().toString().trim().toUpperCase();
+        String currentInput = etExtraDetails.getText() == null
+                ? ""
+                : etExtraDetails.getText().toString();
         updateWriteButtonState(currentInput);
     }
 
-    /**
-     * Primary method — decide whether Write button should be enabled using the exact input string.
-     */
     private void updateWriteButtonState(String currentInput) {
-        String input = currentInput == null ? "" : currentInput.trim().toUpperCase();
-        boolean inputValid = isValidInput(input);
-        boolean tagScanned = scannedTagId != null && !scannedTagId.isEmpty();
-        boolean shouldEnable = inputValid && tagScanned && !isScanning.get();
+        boolean shouldEnable = isValidInput(currentInput)
+                && !isEmpty(scannedTagId)
+                && !isScanning.get()
+                && !isSubmitting;
 
         btnWrite.setEnabled(shouldEnable);
-
-        Log.d(TAG, "UpdateWriteButtonState - Input: '" + input + "' InputValid: " + inputValid
-                + " TagScanned: " + tagScanned + " IsScanning: " + isScanning.get() + " ButtonEnabled: " + shouldEnable);
     }
 
-    private boolean validateInput(String val) {
-        // ✅ New check: if input is valid but no tag scanned
-//        if (scannedTagId == null || scannedTagId.isEmpty()) {
-//            tvValidation.setText("Please scan a tag first!");
-//            tvValidation.setVisibility(View.VISIBLE);
-//            Toast.makeText(this, "Please scan a tag first!", Toast.LENGTH_SHORT).show();
-//            return false;
-//        }
-
-        if (val == null) val = "";
-
-        if (val.isEmpty()) {
-            tvValidation.setText("Enter 2 to 5 characters. First must be digit 1-9.");
-            tvValidation.setVisibility(View.VISIBLE);
-            return false;
-        }
-
-
-
-        if (val.length() < 2) {
-            tvValidation.setText("Minimum 2 characters required.");
-            tvValidation.setVisibility(View.VISIBLE);
-            return false;
-        }
-
-        if (val.length() > 5) {
-            tvValidation.setText("Maximum 5 characters allowed.");
-            tvValidation.setVisibility(View.VISIBLE);
-            return false;
-        }
-
-        if (!isValidInput(val)) {
-            tvValidation.setText("Invalid format. First char must be digit 1-9. Only letters and digits allowed. No spaces.");
-            tvValidation.setVisibility(View.VISIBLE);
-            return false;
-        }
-
-
-
-        tvValidation.setText("");
-        tvValidation.setVisibility(View.GONE);
-        return true;
-    }
-
-    private boolean isValidInput(String v) {
-        if (v == null) return false;
-        v = v.trim().toUpperCase();
-        if (v.length() < 2 || v.length() > 5) return false;
-        boolean matches = INPUT_PATTERN.matcher(v).matches();
-        Log.d(TAG, "isValidInput: '" + v + "' matches pattern: " + matches);
-        return matches;
-    }
-
-    /* ---------- RFID scanning ---------- */
-
-    private void startRFIDScan() {
-        if (mDevice == null) {
-            Toast.makeText(this, "UHF device not available", Toast.LENGTH_SHORT).show();
+    private void startRfidScan() {
+        if (uhfDevice == null) {
+            Toast.makeText(
+                    this,
+                    "UHF device is unavailable.",
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
+
+        if (isSubmitting || isScanning.get()) {
+            return;
+        }
+
+        removeScanTimeout();
         hasFirstTag = false;
-        // Disable manual input
-        if (etExtraDetails.hasFocus()) etExtraDetails.clearFocus();
+
+        if (etExtraDetails.hasFocus()) {
+            etExtraDetails.clearFocus();
+        }
+
         etExtraDetails.setFocusable(false);
         etExtraDetails.setFocusableInTouchMode(false);
 
         isScanning.set(true);
-        updateScanUI(true);
+        updateScanUi(true);
         updateWriteButtonState();
 
-        // ---------- SET SCAN TIMEOUT ----------
-        final int SCAN_TIMEOUT_MS = 3000; // <<< CHANGE HERE
-        mainHandler.postDelayed(() -> {
+        scanTimeoutRunnable = () -> {
             if (isScanning.get()) {
-                Log.d(TAG, "Auto-stop: Timeout reached");
-                stopRFIDScan();
-                tvScanStatus.setText("Scan timeout (" + (SCAN_TIMEOUT_MS/1000) + " seconds)");
+                stopRfidScan();
+                tvScanStatus.setText("Scan timeout (3 seconds)");
                 tvScanStatus.setVisibility(View.VISIBLE);
             }
-        }, SCAN_TIMEOUT_MS);
-        // --------------------------------------
+        };
+        mainHandler.postDelayed(scanTimeoutRunnable, SCAN_TIMEOUT_MS);
 
-        scanFuture = executor.submit(() -> {
+        scanFuture = scanExecutor.submit(() -> {
             EPC epc = new EPC();
-            while (isScanning.get()) {
+
+            while (isScanning.get() && !Thread.currentThread().isInterrupted()) {
                 try {
-                    if (mDevice != null && mDevice.inventoryOnce(epc, 300)) {
+                    if (uhfDevice != null && uhfDevice.inventoryOnce(epc, 300)) {
                         String tagId = epc.getId();
 
-                        if (tagId != null && !tagId.isEmpty()) {
-
-                            // 🔥 IMPORTANT — IGNORE ALL NEXT TAGS
-                            if (hasFirstTag) continue;
+                        if (!isEmpty(tagId) && !hasFirstTag) {
                             hasFirstTag = true;
+                            String cleanTagId = tagId.trim();
 
-                            runOnUiThread(() -> {
-                                Log.d(TAG, "Scanned Tag ID: " + tagId);
-                                scannedTagId = tagId.trim();
-                                tvScannedTag.setText(scannedTagId);
-                                tvScanStatus.setVisibility(View.VISIBLE);
-                                tvScanStatus.setText("Tag scanned. Enter extra details to create QA code.");
-                                playScanSuccessSound();
-                                stopRFIDScan();
-                            });
+                            runOnUiThread(() -> handleScannedTag(cleanTagId));
                             break;
                         }
                     }
-
-                } catch (Exception ex) {
-                    Log.e(TAG, "Exception during inventory", ex);
+                } catch (Exception e) {
+                    Log.e(TAG, "RFID inventory failed.", e);
                     break;
                 }
 
-                try { Thread.sleep(100); } catch (InterruptedException e) { break; }
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
             }
 
-            runOnUiThread(() -> updateScanUI(false));
+            runOnUiThread(() -> {
+                if (!activityDestroyed) {
+                    updateScanUi(false);
+                }
+            });
         });
     }
 
+    private void handleScannedTag(String tagId) {
+        if (activityDestroyed || isEmpty(tagId)) {
+            return;
+        }
+
+        scannedTagId = tagId;
+        tvScannedTag.setText(scannedTagId);
+        tvScanStatus.setText(
+                "Tag scanned. Enter extra details to create the QA code."
+        );
+        tvScanStatus.setVisibility(View.VISIBLE);
+
+        playScanSuccessSound();
+        stopRfidScan();
+    }
 
     private void playScanSuccessSound() {
         try {
             MediaPlayer mediaPlayer = MediaPlayer.create(this, R.raw.scan);
+
             if (mediaPlayer != null) {
                 mediaPlayer.setOnCompletionListener(MediaPlayer::release);
                 mediaPlayer.start();
             }
         } catch (Exception e) {
-            Log.e("RFID_SCAN", "Error playing sound: " + e.getMessage());
+            Log.e(TAG, "Unable to play scan sound.", e);
         }
     }
-    private void stopRFIDScan() {
+
+    private void stopRfidScan() {
         isScanning.set(false);
-        if (scanFuture != null && !scanFuture.isDone()) scanFuture.cancel(true);
-        updateScanUI(false);
-        updateWriteButtonState();
+        removeScanTimeout();
+
+        if (scanFuture != null && !scanFuture.isDone()) {
+            scanFuture.cancel(true);
+        }
+        scanFuture = null;
+
+        if (!activityDestroyed) {
+            updateScanUi(false);
+            updateWriteButtonState();
+        }
     }
 
-    private void updateScanUI(boolean scanning) {
+    private void removeScanTimeout() {
+        if (scanTimeoutRunnable != null) {
+            mainHandler.removeCallbacks(scanTimeoutRunnable);
+            scanTimeoutRunnable = null;
+        }
+    }
+
+    private void updateScanUi(boolean scanning) {
         if (scanning) {
             btnScan.setText("Stop Scan");
-            tvScanStatus.setVisibility(View.VISIBLE);
             tvScanStatus.setText("Scanning...");
+            tvScanStatus.setVisibility(View.VISIBLE);
             btnWrite.setEnabled(false);
-        } else {
-            btnScan.setText("Start Scan");
-            if (scannedTagId == null || scannedTagId.isEmpty()) {
-                tvScanStatus.setVisibility(View.GONE);
-                tvScannedTag.setText("-");
-            }
+            return;
+        }
+
+        btnScan.setText("Start Scan");
+
+        if (isEmpty(scannedTagId)) {
+            tvScanStatus.setVisibility(View.GONE);
+            tvScannedTag.setText("-");
         }
     }
 
-    /* ---------- Confirmation + Server update ---------- */
+    private void showConfirmDialogAndUpdate(
+            int productId,
+            String tagId,
+            String finalQa,
+            String extraCode
+    ) {
+        String message = "Final QA: " + finalQa
+                + "\n\nUpdate this for tag " + tagId + "?";
 
-    private void showConfirmDialogAndUpdate(String epcId, String finalQa,String extraCode) {
-        String message = "Final QA: " + finalQa + "\n\nUpdate this for tag " + epcId + " ?";
-        new androidx.appcompat.app.AlertDialog.Builder(this)
+        new AlertDialog.Builder(this)
                 .setTitle("Confirm Update")
                 .setMessage(message)
-                .setPositiveButton("Update", (dialog, which) -> updateQaCodeInBackend(epcId, finalQa,extraCode))
+                .setPositiveButton(
+                        "Update",
+                        (dialog, which) -> updateQaCode(
+                                productId,
+                                tagId,
+                                finalQa,
+                                extraCode
+                        )
+                )
                 .setNegativeButton("Cancel", null)
                 .show();
     }
 
-    private void updateQaCodeInBackend(String tagId, String finalQa,String extraCode) {
-        tvScanStatus.setVisibility(View.VISIBLE);
-        tvScanStatus.setText("Updating server...");
+    private void updateQaCode(
+            int productId,
+            String tagId,
+            String finalQa,
+            String extraCode
+    ) {
+        if (isSubmitting) {
+            return;
+        }
 
-        ApiService apiService = ApiClient.getClient(this).create(ApiService.class);
+        isSubmitting = true;
+        setSubmissionUi(true, "Updating server...");
 
         BondingProductsRequest request = new BondingProductsRequest();
-        request.setProductId(getIntent().getIntExtra(EXTRA_PRODUCT_ID, 0)); // product_id
-        request.setQaCode(finalQa);// qa_code
-        request.setRfidTag(tagId); // rfid_tag
-        request.setLastCode(extraCode); // extraCode
+        request.setProductId(productId);
+        request.setQaCode(finalQa);
+        request.setRfidTag(tagId);
+        request.setLastCode(extraCode);
 
-        apiService.updateQaCode(request).enqueue(new Callback<BondingResponse>() {
+        ApiService apiService = ApiClient
+                .getClient(getApplicationContext())
+                .create(ApiService.class);
+
+        updateQaCall = apiService.updateQaCode(request);
+        updateQaCall.enqueue(new Callback<BondingResponse>() {
             @Override
-            public void onResponse(Call<BondingResponse> call, Response<BondingResponse> response) {
-                if (isFinishing() || isDestroyed()) return;
-                tvScanStatus.setVisibility(View.GONE);
-
-                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                    // ✅ Success
-                    SnackbarHelper.showTopCenter(WriteTagDetailActivity.this, "✔ QA Code Updated Successfully", true);
-
-                    Intent res = new Intent();
-                    res.putExtra(RESULT_FINAL_QA, finalQa);
-                    setResult(Activity.RESULT_OK, res);
-
-                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-                        Intent intent = new Intent(WriteTagDetailActivity.this, ScannerActivity.class);
-                        startActivity(intent);
-                        finish();
-                    }, 1000);
-
-                } else {
-                    // ❌ Error from backend
-                    String errorMessage = "Failed to update QA Code on server";
-                    try {
-                        if (response.errorBody() != null) {
-                            String errorJson = response.errorBody().string();
-                            JSONObject obj = new JSONObject(errorJson);
-
-                            if (obj.has("message")) {
-                                errorMessage = obj.getString("message");  // Laravel sends "The RFID Tag '...' is already in use."
-                            } else if (obj.has("errors")) {
-                                // Laravel validation errors
-                                JSONObject errors = obj.getJSONObject("errors");
-                                Iterator<String> keys = errors.keys();
-                                if (keys.hasNext()) {
-                                    String key = keys.next();
-                                    errorMessage = errors.getJSONArray(key).getString(0);
-                                }
-                            }
-                        }
-                    } catch (Exception e) {
-                        Log.e(TAG, "Error parsing backend error response", e);
-                    }
-
-                    SnackbarHelper.showTopCenter(WriteTagDetailActivity.this, "❌ " + errorMessage, false);
-                    btnScan.setEnabled(true);
-                    updateWriteButtonState();
+            public void onResponse(
+                    @NonNull Call<BondingResponse> call,
+                    @NonNull Response<BondingResponse> response
+            ) {
+                if (call != updateQaCall) {
+                    return;
                 }
+                updateQaCall = null;
+
+                if (!canUpdateUi()) {
+                    return;
+                }
+
+                BondingResponse body = response.body();
+
+                if (response.isSuccessful()
+                        && body != null
+                        && body.isSuccess()) {
+                    handleQaCodeSuccess(finalQa);
+                    return;
+                }
+
+                // Only a confirmed backend success completes the update.
+                // Any HTTP/backend error remains an error in the online-only app.
+                String errorMessage = extractApiError(response, body);
+                resetSubmissionUi();
+                showError(errorMessage);
             }
 
             @Override
-            public void onFailure(Call<BondingResponse> call, Throwable t) {
-                if (isFinishing() || isDestroyed()) return;
-                tvScanStatus.setVisibility(View.GONE);
-                Toast.makeText(WriteTagDetailActivity.this, "Network error: " + t.getMessage(), Toast.LENGTH_LONG).show();
-                Log.e(TAG, "updateQaCodeInBackend failed", t);
-                btnScan.setEnabled(true);
-                updateWriteButtonState();
+            public void onFailure(
+                    @NonNull Call<BondingResponse> call,
+                    @NonNull Throwable throwable
+            ) {
+                if (call != updateQaCall) {
+                    return;
+                }
+                updateQaCall = null;
+
+                if (call.isCanceled() || !canUpdateUi()) {
+                    return;
+                }
+
+                Log.e(TAG, "QA update failed.", throwable);
+                resetSubmissionUi();
+                showError("Unable to reach server. Please check your internet connection and try again.");
             }
         });
     }
 
+    private String extractApiError(
+            Response<BondingResponse> response,
+            BondingResponse body
+    ) {
+        if (body != null && !isEmpty(body.getMessage())) {
+            return body.getMessage().trim();
+        }
+
+        try {
+            if (response.errorBody() != null) {
+                String errorJson = response.errorBody().string();
+                JSONObject object = new JSONObject(errorJson);
+
+                if (object.has("message")) {
+                    return object.getString("message");
+                }
+
+                if (object.has("errors")) {
+                    JSONObject errors = object.getJSONObject("errors");
+                    Iterator<String> keys = errors.keys();
+
+                    if (keys.hasNext()) {
+                        String key = keys.next();
+                        return errors.getJSONArray(key).getString(0);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Unable to parse QA update error.", e);
+        }
+
+        return "Failed to update QA code. HTTP " + response.code();
+    }
+
+    private void handleQaCodeSuccess(String finalQa) {
+        if (!canUpdateUi()) {
+            return;
+        }
+
+        tvScanStatus.setVisibility(View.GONE);
+
+        SnackbarHelper.showTopCenter(
+                this,
+                "QA code updated successfully.",
+                true
+        );
+
+        completeQaUpdate(finalQa, 1_000L);
+    }
+
+    private void completeQaUpdate(String finalQa, long delayMs) {
+
+        if (finishRunnable != null) {
+            mainHandler.removeCallbacks(finishRunnable);
+        }
+
+        finishRunnable = () -> {
+
+            if (!activityDestroyed && !isFinishing()) {
+
+                Intent intent = new Intent(
+                        WriteTagDetailActivity.this,
+                        ScannerActivity.class
+                );
+
+                intent.addFlags(
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                                Intent.FLAG_ACTIVITY_SINGLE_TOP
+                );
+
+                startActivity(intent);
+                finish();
+            }
+        };
+
+        mainHandler.postDelayed(finishRunnable, delayMs);
+    }
+
+    private void setSubmissionUi(boolean submitting, String statusMessage) {
+        isSubmitting = submitting;
+        btnScan.setEnabled(!submitting);
+        btnWrite.setEnabled(false);
+        tvScanStatus.setVisibility(View.VISIBLE);
+        tvScanStatus.setText(statusMessage);
+    }
+
+    private void resetSubmissionUi() {
+        isSubmitting = false;
+        btnScan.setEnabled(true);
+        tvScanStatus.setVisibility(View.GONE);
+        updateWriteButtonState();
+    }
+
+    private void showError(String message) {
+        SnackbarHelper.showTopCenter(
+                this,
+                message == null || message.trim().isEmpty()
+                        ? "An error occurred."
+                        : message.trim(),
+                false
+        );
+    }
+
+    private boolean canUpdateUi() {
+        return !activityDestroyed && !isFinishing() && !isDestroyed();
+    }
+
+    private static String safe(String value) {
+        return value != null ? value.trim() : "";
+    }
+
+    private static boolean isEmpty(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+
+    private void handleBackNavigation() {
+        if (isSubmitting) {
+            Toast.makeText(
+                    this,
+                    "Please wait while the QA update is being saved.",
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        finish();
+    }
+
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        for (int hwKey : HARDWARE_KEYS) {
-            if (keyCode == hwKey) {
-                if (etExtraDetails.hasFocus()) etExtraDetails.clearFocus();
-                etExtraDetails.setFocusable(false);
-                etExtraDetails.setFocusableInTouchMode(false);
+        for (int hardwareKey : HARDWARE_KEYS) {
+            if (keyCode == hardwareKey) {
+                if (event != null && event.getRepeatCount() > 0) {
+                    return true;
+                }
 
-                if (!isScanning.get()) startRFIDScan();
-                else stopRFIDScan();
+                if (!isSubmitting) {
+                    toggleScan();
+                }
                 return true;
             }
         }
+
         return super.onKeyDown(keyCode, event);
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            finish();
+            handleBackNavigation();
             return true;
         }
+
         return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    public void onBackPressed() {
+        handleBackNavigation();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (mDevice != null && !mDevice.open()) {
+
+        if (uhfDevice != null && !uhfDevice.open()) {
             Toast.makeText(this, R.string.open_failed, Toast.LENGTH_LONG).show();
         }
     }
 
     @Override
     protected void onPause() {
+        stopRfidScan();
+
+        if (uhfDevice != null) {
+            uhfDevice.close();
+        }
+
         super.onPause();
-        stopRFIDScan();
-        if (mDevice != null) mDevice.close();
     }
 
     @Override
     protected void onDestroy() {
-        super.onDestroy();
-        stopRFIDScan();
-        // shutdown executor
-        executor.shutdownNow();
+        activityDestroyed = true;
+
+        removeScanTimeout();
+
+        if (finishRunnable != null) {
+            mainHandler.removeCallbacks(finishRunnable);
+            finishRunnable = null;
+        }
+
+        if (updateQaCall != null) {
+            updateQaCall.cancel();
+            updateQaCall = null;
+        }
+
+        isScanning.set(false);
+        if (scanFuture != null && !scanFuture.isDone()) {
+            scanFuture.cancel(true);
+        }
+        scanFuture = null;
+
+        scanExecutor.shutdownNow();
         try {
-            if (!executor.awaitTermination(500, TimeUnit.MILLISECONDS)) {
-                Log.w(TAG, "Executor did not terminate in time");
+            if (!scanExecutor.awaitTermination(500, TimeUnit.MILLISECONDS)) {
+                Log.w(TAG, "Scan executor did not terminate in time.");
             }
-        } catch (InterruptedException ignored) {}
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        mainHandler.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
 }

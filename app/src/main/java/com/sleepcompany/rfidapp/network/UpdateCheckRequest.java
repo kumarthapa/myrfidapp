@@ -1,15 +1,25 @@
 package com.sleepcompany.rfidapp.network;
 
-public class UpdateCheckRequest {
-    private String device_id;
-    private int current_version_code;
+import com.google.gson.annotations.SerializedName;
 
-    public UpdateCheckRequest(String device_id, int current_version_code) {
-        this.device_id = device_id;
-        this.current_version_code = current_version_code;
+public class UpdateCheckRequest {
+
+    @SerializedName("device_id")
+    private String deviceId;
+
+    @SerializedName("current_version_code")
+    private int currentVersionCode;
+
+    public UpdateCheckRequest(String deviceId, int currentVersionCode) {
+        this.deviceId = deviceId;
+        this.currentVersionCode = currentVersionCode;
     }
 
-    // getters / setters (optional)
-    public String getDevice_id() { return device_id; }
-    public int getCurrent_version_code() { return current_version_code; }
+    public String getDeviceId() {
+        return deviceId;
+    }
+
+    public int getCurrentVersionCode() {
+        return currentVersionCode;
+    }
 }

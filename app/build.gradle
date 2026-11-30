@@ -1,11 +1,12 @@
 plugins {
     id 'com.android.application'
+    id 'com.google.gms.google-services'
 }
 
 android {
     // Use centralized properties from gradle.properties
     namespace findProperty('app.namespace') ?: 'com.sleepcompany.rfidapp'
-    compileSdk  35
+    compileSdk 35
 
     defaultConfig {
         // Application ID (Package Name) from gradle.properties
@@ -35,12 +36,18 @@ android {
         debug {
             debuggable true
             minifyEnabled false
-            applicationIdSuffix ".debug"
+
+            // Removed:
+            // applicationIdSuffix ".debug"
+
             versionNameSuffix "-debug"
         }
+
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile(
+                    'proguard-android-optimize.txt'
+            ), 'proguard-rules.pro'
         }
     }
 
@@ -55,7 +62,6 @@ android {
         dataBinding true
     }
 
-    // ✅ Added packaging options for better compatibility
     packagingOptions {
         resources {
             excludes += '/META-INF/{AL2.0,LGPL2.1}'
@@ -67,46 +73,54 @@ android {
 dependencies {
     implementation fileTree(dir: "libs", include: ["*.jar"])
 
-    // ✅ Local library files
+    // Firebase Cloud Messaging
+    implementation platform('com.google.firebase:firebase-bom:33.7.0')
+    implementation 'com.google.firebase:firebase-messaging'
+
+    // Local library files
     implementation files('libs/uhf.jar')
     implementation files('libs/scankey.jar')
     implementation files('libs/ScannerAPI.jar')
 
-    // ✅ Material Design Components - Updated to latest stable
+    // Material Design Components
     implementation 'com.google.android.material:material:1.12.0'
 
-    // ✅ AndroidX Core - Updated versions for API 35 compatibility
+    // AndroidX Core
     implementation 'androidx.appcompat:appcompat:1.7.0'
-    implementation 'androidx.core:core-ktx:1.13.1'                    // Updated from 1.12.0
+    implementation 'androidx.core:core-ktx:1.13.1'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
-    implementation 'androidx.activity:activity-ktx:1.10.1'            // Now compatible with AGP 8.7.0+
-    implementation 'androidx.activity:activity:1.10.1'                // Now compatible with AGP 8.7.0+
-    implementation 'androidx.fragment:fragment-ktx:1.8.4'             // Updated from 1.6.2
+    implementation 'androidx.activity:activity-ktx:1.10.1'
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.fragment:fragment-ktx:1.8.4'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
 
-    // ✅ Lifecycle - Updated to latest stable versions
-    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.8.6'    // Updated from 2.7.0
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.6'  // Updated from 2.7.0
-    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.8.6'   // Updated from 2.7.0
+    // Lifecycle
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.8.6'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.6'
+    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.8.6'
 
-    // ✅ Navigation - Updated to latest stable versions
-    implementation 'androidx.navigation:navigation-fragment-ktx:2.8.2' // Updated from 2.7.6
-    implementation 'androidx.navigation:navigation-ui-ktx:2.8.2'       // Updated from 2.7.6
+    // Navigation
+    implementation 'androidx.navigation:navigation-fragment-ktx:2.8.2'
+    implementation 'androidx.navigation:navigation-ui-ktx:2.8.2'
     implementation "androidx.gridlayout:gridlayout:1.0.0"
-    // ✅ Retrofit networking - Updated to latest stable versions
-    implementation 'com.squareup.retrofit2:retrofit:2.11.0'            // Updated from 2.9.0
-    implementation 'com.squareup.retrofit2:converter-gson:2.11.0'      // Updated from 2.9.0
 
-    // ✅ OkHttp logging - Updated to latest stable version
-    implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'   // Updated from 4.11.0
+    // Retrofit networking
+    implementation 'com.squareup.retrofit2:retrofit:2.11.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.11.0'
 
-    // ✅ Testing dependencies - Updated to latest stable versions
+    // OkHttp logging
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
+
+    // Testing dependencies
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
-    androidTestImplementation 'androidx.test:core:1.6.1'               // Updated from 1.5.0
-    androidTestImplementation 'androidx.test:runner:1.6.2'             // Updated from 1.5.2
-    androidTestImplementation 'androidx.test:rules:1.6.1'              // Updated from 1.5.0
+    androidTestImplementation 'androidx.test:core:1.6.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:rules:1.6.1'
+
+// JSON serialization for offline queue
+    implementation "com.google.code.gson:gson:2.10.1"
 }
 
 configurations.all {
@@ -114,7 +128,7 @@ configurations.all {
         force "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
         force "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
 
-        // ✅ Force compatible versions for API 35
+        // Force compatible versions for API 35
         force 'androidx.activity:activity:1.10.1'
         force 'androidx.activity:activity-ktx:1.10.1'
         force 'androidx.core:core-ktx:1.13.1'

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <!-- Trust system CAs -->
+            <certificates src="system" />
+            <!-- Trust ZeroSSL CA -->
+            <certificates src="@raw/gallaapp" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- Explicitly trust your domain with ZeroSSL CA -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">galla.ai</domain>
+        <domain includeSubdomains="true">apps.galla.ai</domain>
+        <domain includeSubdomains="true">*.galla.ai</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/gallaapp" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

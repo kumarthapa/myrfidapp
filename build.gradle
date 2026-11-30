@@ -1,19 +1,26 @@
 // Top-level build.gradle
 
 buildscript {
-    ext.kotlin_version = '1.9.23' // Declare the Kotlin version
+    ext.kotlin_version = '1.9.23'
+
     repositories {
         google()
         mavenCentral()
     }
+
     dependencies {
-        // ✅ Android Gradle Plugin - Updated to support API 35
-        classpath "com.android.tools.build:gradle:8.7.0"  // Updated from 8.5.2
+        // Android Gradle Plugin
+        classpath "com.android.tools.build:gradle:8.7.0"
+
+        // Kotlin Gradle Plugin
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+
+        // Firebase / Google Services plugin
+        classpath "com.google.gms:google-services:4.4.3"
     }
 }
 
-// ✅ Repositories are handled in settings.gradle
+// Repositories are handled in settings.gradle
 
 tasks.register("clean", Delete) {
     delete(rootProject.buildDir)

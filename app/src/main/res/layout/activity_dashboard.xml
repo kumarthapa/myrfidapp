@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <androidx.drawerlayout.widget.DrawerLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -6,16 +7,24 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Coordinator (toolbar + content) -->
+    <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- AppBar -->
+
+        <!-- =================================================
+             APP BAR
+             ================================================= -->
+
         <com.google.android.material.appbar.AppBarLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar">
+
 
             <androidx.appcompat.widget.Toolbar
                 android:id="@+id/toolbar"
@@ -25,14 +34,34 @@
                 app:titleTextColor="@android:color/white"
                 app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
 
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tvOfflineIndicator"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#D32F2F"
+                android:gravity="center"
+                android:padding="8dp"
+                android:text="Offline mode is active"
+                android:textColor="@android:color/white"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+
         </com.google.android.material.appbar.AppBarLayout>
 
-        <!-- Scrollable content -->
+
+        <!-- =================================================
+             SCROLLABLE DASHBOARD
+             ================================================= -->
+
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior"
-            android:fillViewport="true">
+            android:fillViewport="true"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -41,175 +70,305 @@
                 android:padding="16dp">
 
 
-                <!-- Update banner (hidden by default) -->
-                <TextView
-                    android:id="@+id/tvUpdateBanner"
+                <!-- =========================================
+                     DASHBOARD HEADER + REFRESH
+                     ========================================= -->
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:padding="12dp"
-                    android:background="#F44336"
-                    android:textColor="#EDFDFBFC"
-                    android:text="Update available — tap to update"
-                    android:textStyle="bold"
-                    android:textSize="14sp"
                     android:gravity="center_vertical"
-                    android:visibility="gone"/>
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="16dp">
 
 
-                <!-- KPI grid (2x2) -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Today's Production"
+                            android:textSize="20sp"
+                            android:textStyle="bold" />
+
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="PASS count by production stage"
+                            android:textSize="12sp"
+                            android:alpha="0.65" />
+
+
+                    </LinearLayout>
+
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnRefreshDashboard"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:minWidth="90dp"
+                        android:text="Refresh"
+                        android:textAllCaps="false"
+                        app:cornerRadius="8dp" />
+
+
+                </LinearLayout>
+
+
+                <!-- =========================================
+                     TODAY KPI GRID
+                     ========================================= -->
+
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp">
 
-                    <!-- Top-left: Total Production -->
+
+                    <!-- =====================================
+                         PACKAGING
+                         ===================================== -->
+
                     <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/totalProductionCard"
+                        android:id="@+id/packagingCard"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="8dp"
                         app:cardCornerRadius="12dp"
-                        app:cardElevation="6dp"
+                        app:cardElevation="5dp"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:layout_constraintEnd_toStartOf="@+id/efficiencyCard"
-                        app:layout_constraintHorizontal_chainStyle="spread">
+                        app:layout_constraintEnd_toStartOf="@+id/zipCoverCard"
+                        app:layout_constraintTop_toTopOf="parent">
+
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="120dp"
+                            android:gravity="center_vertical"
                             android:orientation="vertical"
-                            android:padding="14dp">
+                            android:padding="16dp">
+
 
                             <com.google.android.material.textview.MaterialTextView
-                                android:id="@+id/tvTotalProduction"
+                                android:id="@+id/tvPackagingToday"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="0"
-                                android:textSize="28sp"
+                                android:textSize="30sp"
                                 android:textStyle="bold" />
+
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Total Production"
-                                android:textSize="12sp"
-                                android:layout_marginTop="6dp" />
+                                android:layout_marginTop="5dp"
+                                android:text="Packaging"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Today • PASS"
+                                android:textSize="11sp"
+                                android:alpha="0.6" />
+
+
                         </LinearLayout>
+
+
                     </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Top-right: Efficiency -->
+
+                    <!-- =====================================
+                         ZIP COVER
+                         ===================================== -->
+
                     <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/efficiencyCard"
+                        android:id="@+id/zipCoverCard"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         app:cardCornerRadius="12dp"
-                        app:cardElevation="6dp"
-                        app:layout_constraintStart_toEndOf="@id/totalProductionCard"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent">
+                        app:cardElevation="5dp"
+                        app:layout_constraintStart_toEndOf="@id/packagingCard"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent">
+
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="120dp"
+                            android:gravity="center_vertical"
                             android:orientation="vertical"
-                            android:padding="14dp">
+                            android:padding="16dp">
+
 
                             <com.google.android.material.textview.MaterialTextView
-                                android:id="@+id/tvEfficiency"
+                                android:id="@+id/tvZipCoverToday"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="0%"
-                                android:textSize="28sp"
+                                android:text="0"
+                                android:textSize="30sp"
                                 android:textStyle="bold" />
 
+
                             <com.google.android.material.textview.MaterialTextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Efficiency Rate"
-                                android:textSize="12sp"
-                                android:layout_marginTop="6dp" />
+                                android:layout_marginTop="5dp"
+                                android:text="Zip Cover"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Today • PASS"
+                                android:textSize="11sp"
+                                android:alpha="0.6" />
+
+
                         </LinearLayout>
+
+
                     </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Bottom-left: Defect Rate -->
+
+                    <!-- =====================================
+                         TAPE EDGE
+                         ===================================== -->
+
                     <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/defectCard"
+                        android:id="@+id/tapeEdgeCard"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:layout_marginEnd="8dp"
                         app:cardCornerRadius="12dp"
-                        app:cardElevation="6dp"
+                        app:cardElevation="5dp"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/totalProductionCard"
-                        app:layout_constraintEnd_toStartOf="@+id/satisfactionCard"
-                        app:layout_constraintHorizontal_chainStyle="spread">
+                        app:layout_constraintEnd_toStartOf="@+id/bondingCard"
+                        app:layout_constraintTop_toBottomOf="@id/packagingCard">
+
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="120dp"
+                            android:gravity="center_vertical"
                             android:orientation="vertical"
-                            android:padding="14dp">
+                            android:padding="16dp">
+
 
                             <com.google.android.material.textview.MaterialTextView
-                                android:id="@+id/tvDefects"
+                                android:id="@+id/tvTapeEdgeToday"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="0%"
-                                android:textSize="28sp"
+                                android:text="0"
+                                android:textSize="30sp"
                                 android:textStyle="bold" />
 
+
                             <com.google.android.material.textview.MaterialTextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Defect Rate"
-                                android:textSize="12sp"
-                                android:layout_marginTop="6dp" />
+                                android:layout_marginTop="5dp"
+                                android:text="Tape Edge"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Today • PASS"
+                                android:textSize="11sp"
+                                android:alpha="0.6" />
+
+
                         </LinearLayout>
+
+
                     </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Bottom-right: Satisfaction / Quality -->
+
+                    <!-- =====================================
+                         BONDING
+                         ===================================== -->
+
                     <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/satisfactionCard"
+                        android:id="@+id/bondingCard"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
                         android:layout_marginStart="8dp"
+                        android:layout_marginTop="12dp"
                         app:cardCornerRadius="12dp"
-                        app:cardElevation="6dp"
-                        app:layout_constraintStart_toEndOf="@id/defectCard"
-                        app:layout_constraintTop_toBottomOf="@id/efficiencyCard"
-                        app:layout_constraintEnd_toEndOf="parent">
+                        app:cardElevation="5dp"
+                        app:layout_constraintStart_toEndOf="@id/tapeEdgeCard"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/zipCoverCard">
+
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="120dp"
+                            android:gravity="center_vertical"
                             android:orientation="vertical"
-                            android:padding="14dp">
+                            android:padding="16dp">
+
 
                             <com.google.android.material.textview.MaterialTextView
-                                android:id="@+id/tvSatisfaction"
+                                android:id="@+id/tvBondingToday"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="—"
-                                android:textSize="28sp"
+                                android:text="0"
+                                android:textSize="30sp"
                                 android:textStyle="bold" />
 
+
                             <com.google.android.material.textview.MaterialTextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="QC Pass Count"
-                                android:textSize="12sp"
-                                android:layout_marginTop="6dp" />
+                                android:layout_marginTop="5dp"
+                                android:text="Bonding"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+
+                            <com.google.android.material.textview.MaterialTextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Today • PASS"
+                                android:textSize="11sp"
+                                android:alpha="0.6" />
+
+
                         </LinearLayout>
+
+
                     </com.google.android.material.card.MaterialCardView>
+
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
-                <!-- Quick Actions -->
+
+                <!-- =========================================
+                     QUICK ACTIONS
+                     ========================================= -->
+
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -217,26 +376,30 @@
                     app:cardCornerRadius="12dp"
                     app:cardElevation="4dp">
 
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:padding="16dp">
 
+
                         <com.google.android.material.textview.MaterialTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginBottom="12dp"
                             android:text="Quick Actions"
                             android:textSize="16sp"
-                            android:textStyle="bold"
-                            android:layout_marginBottom="12dp"/>
+                            android:textStyle="bold" />
+
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginBottom="12dp"
                             android:orientation="horizontal"
-                            android:weightSum="2"
-                            android:layout_marginBottom="12dp">
+                            android:weightSum="2">
+
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnScanRFID"
@@ -251,30 +414,33 @@
                                 app:icon="@drawable/ic_rfid_tag_scan"
                                 app:iconGravity="textStart"
                                 app:cornerRadius="8dp"
-                                app:iconPadding="8dp"/>
+                                app:iconPadding="8dp" />
+
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnViewProducts"
                                 android:layout_width="0dp"
                                 android:layout_height="48dp"
                                 android:layout_weight="1"
-                                android:minWidth="0dp"
                                 android:layout_marginStart="8dp"
-                                android:text="View Products"
+                                android:minWidth="0dp"
+                                android:text="Products"
                                 android:textAllCaps="false"
                                 android:ellipsize="end"
                                 android:singleLine="true"
                                 app:icon="@drawable/ic_products"
                                 app:iconGravity="textStart"
                                 app:cornerRadius="8dp"
-                                app:iconPadding="8dp"/>
+                                app:iconPadding="8dp" />
+
+
                         </LinearLayout>
+
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnWriteTag"
                             android:layout_width="match_parent"
                             android:layout_height="48dp"
-                            android:layout_marginTop="0dp"
                             android:text="Write RFID Tag"
                             android:textAllCaps="false"
                             android:ellipsize="end"
@@ -282,55 +448,27 @@
                             app:icon="@drawable/ic_quality"
                             app:iconGravity="textStart"
                             app:cornerRadius="8dp"
-                            app:iconPadding="8dp"/>
+                            app:iconPadding="8dp" />
+
+
                     </LinearLayout>
+
+
                 </com.google.android.material.card.MaterialCardView>
 
-
-                <!-- Stages Section -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="4dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <com.google.android.material.textview.MaterialTextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Stages"
-                            android:textSize="16sp"
-                            android:textStyle="bold"/>
-
-                        <com.google.android.material.chip.ChipGroup
-                            android:id="@+id/chipGroupStages"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:paddingTop="8dp"
-                            app:singleSelection="false"
-                            app:chipSpacing="8dp"/>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Recent Activities -->
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rvRecentActivities"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:nestedScrollingEnabled="false"/>
 
             </LinearLayout>
+
         </androidx.core.widget.NestedScrollView>
+
+
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-    <!-- Navigation Drawer -->
+
+    <!-- =====================================================
+         NAVIGATION DRAWER
+         ===================================================== -->
+
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/nav_view"
         android:layout_width="wrap_content"
@@ -339,5 +477,6 @@
         android:fitsSystemWindows="true"
         app:headerLayout="@layout/nav_header"
         app:menu="@menu/drawer_menu" />
+
 
 </androidx.drawerlayout.widget.DrawerLayout>

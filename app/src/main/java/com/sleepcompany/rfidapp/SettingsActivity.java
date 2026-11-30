@@ -42,7 +42,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-
+import android.widget.TextView;
 /**
  * SettingsActivity - updated to show paired devices and scan on button press,
  * plus printer language dropdown and save-per-MAC behavior.
@@ -62,6 +62,7 @@ public class SettingsActivity extends AppCompatActivity implements BluetoothDevi
     private android.widget.TextView tvScanInfo;
     private MaterialButton btnApplySavedPower;
     private MaterialButton btnTestPower;
+    private TextView tvAppVersion;
 
     private UHFService mDevice;
     private SharedPreferences prefs;
@@ -95,7 +96,8 @@ public class SettingsActivity extends AppCompatActivity implements BluetoothDevi
         btnScan = findViewById(R.id.btnScan);
         rvDevices = findViewById(R.id.rvBluetoothDevices);
         tvScanInfo = findViewById(R.id.tvScanInfo);
-
+        tvAppVersion = findViewById(R.id.tvAppVersion);
+        tvAppVersion.setText("Version " + BuildConfig.VERSION_NAME);
         // Make sure these IDs exist in the layout you include for RFID card
         btnApplySavedPower = findViewById(R.id.btnApplySavedPower);
         btnTestPower = findViewById(R.id.btnTestPower);

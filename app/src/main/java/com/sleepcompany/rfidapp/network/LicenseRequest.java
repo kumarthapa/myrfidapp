@@ -1,22 +1,34 @@
-
 package com.sleepcompany.rfidapp.network;
 
 import com.google.gson.annotations.SerializedName;
 
 public class LicenseRequest {
+
     @SerializedName("device_id")
     private String deviceId;
 
     @SerializedName("license_key")
     private String licenseKey;
 
-    @SerializedName("serial_number")
-    private String serialNumber;
+    @SerializedName("current_version_code")
+    private Integer currentVersionCode;
 
-    public LicenseRequest(String deviceId, String licenseKey, String serialNumber) {
+    public LicenseRequest(String deviceId, String licenseKey, Integer currentVersionCode) {
         this.deviceId = deviceId;
         this.licenseKey = licenseKey;
-        this.serialNumber = serialNumber;
+        this.currentVersionCode = currentVersionCode;
     }
-    // getters/setters if needed
+
+    // getters (optional)
+    public String getDeviceId() {
+        return deviceId;
+    }
+
+    public String getLicenseKey() {
+        return licenseKey;
+    }
+
+    public Integer getCurrentVersionCode() {
+        return currentVersionCode;
+    }
 }
